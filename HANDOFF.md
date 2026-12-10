@@ -1,4 +1,16 @@
-# Handoff — Nifty Volatility Surface Engine (2026-12-10)
+# Handoff — Nifty Volatility Surface Engine
+
+## Run 2 status (2026-12-11, unattended): Phase A0 done
+
+- A0 committed: `baselines/pre_A/` (30 dates; flags lee_wing 28, mispricing 6, butterfly 4,
+  calendar 1; CP_GAP median 0.23 vol pts; runtime median 42 s/date under 6 workers).
+- Next: Phase A (A1 OI filter + ledger, A2 point-in-time rates, A3 parity forwards,
+  A4 degenerate guard, A5 staged re-runs and flag diff), then Phase B (speed).
+- Resume: `uv run pytest`; decisions from D-21 on in DECISIONS.md.
+
+---
+
+# Run 1 handoff (2026-12-10)
 
 **Status: done.** Phases 0–6 are committed locally (no remote, nothing pushed). 79 tests pass
 offline; ruff and mypy --strict are clean. Reports were built for all 30 real trade dates.
