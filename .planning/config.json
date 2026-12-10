@@ -1,0 +1,7 @@
+{
+  "mode": "yolo",
+  "granularity": "coarse",
+  "parallelization": false,
+  "commit_docs": true,
+  "workflow": { "research": false, "plan_check": false, "verifier": false }
+}
