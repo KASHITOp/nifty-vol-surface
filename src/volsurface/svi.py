@@ -92,6 +92,22 @@ def fit_svi(k: Arr, w: Arr, weights: Arr | None = None, seed: int = 0, n_random:
     def resid(v: Arr) -> Arr:
         return np.asarray(sw * (to_params(v).w(k) - w) / scale)
 
+    def jac(v: Arr) -> Arr:
+        _, b, rho, m, s = (float(x) for x in v)
+        x = k - m
+        R = np.sqrt(x * x + s * s)
+        q = math.sqrt(1 - rho * rho)
+        J = np.column_stack(
+            [
+                np.ones_like(k),
+                -s * q + rho * x + R,
+                b * s * rho / q + b * x,
+                -b * (rho + x / R),
+                -b * q + b * s / R,
+            ]
+        )
+        return np.asarray(J * (sw / scale)[:, None])
+
     lo = np.array([0.0, 0.0, -RHO_MAX, kmin - span, 1e-4])
     hi = np.array([2 * float(w.max()), 50.0, RHO_MAX, kmax + span, 5.0])
 
@@ -112,13 +128,14 @@ def fit_svi(k: Arr, w: Arr, weights: Arr | None = None, seed: int = 0, n_random:
         res = least_squares(
             resid,
             v0,
+            jac=jac,
             bounds=(lo, hi),
             method="trf",
             x_scale="jac",
-            ftol=1e-15,
-            xtol=1e-15,
-            gtol=1e-15,
-            max_nfev=5000,
+            ftol=1e-12,
+            xtol=1e-12,
+            gtol=1e-12,
+            max_nfev=500,
         )
         cost = float(np.sum(res.fun**2))
         if best is None or cost < best[0]:

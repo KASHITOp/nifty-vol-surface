@@ -7,12 +7,12 @@ phases, each ending with green tests, clean ruff and a local commit.
 
 ## Phases
 
-- [ ] **Phase 0: Setup** - uv project, tooling, planning docs
-- [ ] **Phase 1: Ingest** - official NSE UDiFF F&O bhavcopy -> typed, provenance-tagged Parquet
-- [ ] **Phase 2: Implied Vol** - Black-76, bounded Brent IV solver, OTM smiles, parity check
-- [ ] **Phase 3: SVI + Arbitrage** - constrained raw-SVI fits, butterfly and calendar flags
-- [ ] **Phase 4: Greeks + Mispricing** - sticky-strike Greeks, residual flags, ATM/RR/BF
-- [ ] **Phase 5: Outputs** - CLI build/report, self-contained HTML, summary.json
+- [x] **Phase 0: Setup** - uv project, tooling, planning docs
+- [x] **Phase 1: Ingest** - official NSE UDiFF F&O bhavcopy -> typed, provenance-tagged Parquet
+- [x] **Phase 2: Implied Vol** - Black-76, bounded Brent IV solver, OTM smiles, parity check
+- [x] **Phase 3: SVI + Arbitrage** - constrained raw-SVI fits, butterfly and calendar flags
+- [x] **Phase 4: Greeks + Mispricing** - sticky-strike Greeks, residual flags, ATM/RR/BF
+- [x] **Phase 5: Outputs** - CLI build/report, self-contained HTML, summary.json
 - [ ] **Phase 6: Verify** - full suite, leak test re-run, VERIFICATION.md
 
 ## Phase Details
