@@ -58,3 +58,56 @@ uv run mypy              # --strict on src/
    excluded. Long-dated expiries (2027-09 onwards) mostly have too few points to fit.
 6. **Greeks are sticky-strike.** No smile dynamics in delta.
 7. **No repaired (arbitrage-free) fit.** Flags only; the optional repaired SVI was not built.
+8. **Degenerate V-shaped fits.** On some sparse or kinked slices SVI collapses to σ at its
+   1e-4 bound (a V shape with near-zero minimum variance). The butterfly check flags these
+   honestly; e.g. 2026-12-02, Feb-27 slice, g = −519 at the kink. Fit status still says
+   "fitted": read butterfly flags with large |g| as "bad fit" rather than "market arbitrage".
+
+## Final run (2026-12-10)
+
+- `uv run pytest`: **79 passed**, offline. Leak tests re-run separately: 2 passed.
+- `uv run ruff check .`, `uv run ruff format --check .`: clean. `uv run mypy` (strict): clean.
+- `uv run volsurface run-all` on all **30 real trade dates** (2026-10-27 .. 2026-12-09):
+  30 HTML reports in `reports/`, `reports/summary.json`.
+  - 9–11 expiries fitted per date, 504–629 quotes used per date.
+  - Mean SVI fit RMSE 0.12–0.28 vol points per date; worst single slice 0.54 vol points.
+  - Arbitrage flags over all 30 dates: 28 Lee-wing (mostly long-dated slices with few
+    points), 4 butterfly (3 small, one degenerate fit, see limitation 8), 1 calendar
+    (2026-10-27, 17-Nov → 23-Nov at k = 0.099, shortfall 4.4e-5 in total variance), 0 negative variance.
+  - Mispricing flags: 6 in total (2026-11-30: 1, 12-01: 3, 12-04: 1, 12-07: 1); none on the
+    other 26 dates.
+
+Per-date table:
+
+| date | expiries fitted | rows used | mean RMSE (vol pts) | max RMSE | butterfly | calendar | Lee wing | mispricing |
+|---|---|---|---|---|---|---|---|---|
+| 2026-10-27 | 9 | 504 | 0.25 | 0.54 | 0 | 1 | 3 | 0 |
+| 2026-10-28 | 10 | 536 | 0.21 | 0.40 | 0 | 0 | 2 | 0 |
+| 2026-10-29 | 10 | 545 | 0.19 | 0.33 | 0 | 0 | 2 | 0 |
+| 2026-10-30 | 10 | 539 | 0.14 | 0.27 | 0 | 0 | 0 | 0 |
+| 2026-11-02 | 10 | 518 | 0.15 | 0.33 | 0 | 0 | 0 | 0 |
+| 2026-11-03 | 9 | 508 | 0.13 | 0.22 | 1 | 0 | 0 | 0 |
+| 2026-11-04 | 11 | 543 | 0.12 | 0.21 | 1 | 0 | 0 | 0 |
+| 2026-11-05 | 10 | 567 | 0.14 | 0.24 | 0 | 0 | 0 | 0 |
+| 2026-11-06 | 10 | 610 | 0.18 | 0.26 | 0 | 0 | 0 | 0 |
+| 2026-11-09 | 9 | 543 | 0.15 | 0.23 | 0 | 0 | 1 | 0 |
+| 2026-11-11 | 10 | 589 | 0.18 | 0.27 | 0 | 0 | 1 | 0 |
+| 2026-11-12 | 10 | 598 | 0.19 | 0.31 | 0 | 0 | 1 | 0 |
+| 2026-11-13 | 10 | 593 | 0.18 | 0.24 | 0 | 0 | 0 | 0 |
+| 2026-11-16 | 10 | 556 | 0.25 | 0.43 | 0 | 0 | 0 | 0 |
+| 2026-11-17 | 9 | 554 | 0.23 | 0.41 | 0 | 0 | 1 | 0 |
+| 2026-11-18 | 10 | 566 | 0.20 | 0.29 | 0 | 0 | 0 | 0 |
+| 2026-11-19 | 10 | 595 | 0.21 | 0.31 | 0 | 0 | 1 | 0 |
+| 2026-11-20 | 10 | 612 | 0.21 | 0.33 | 0 | 0 | 0 | 0 |
+| 2026-11-23 | 9 | 578 | 0.22 | 0.33 | 0 | 0 | 2 | 0 |
+| 2026-11-25 | 10 | 607 | 0.19 | 0.34 | 0 | 0 | 1 | 0 |
+| 2026-11-26 | 10 | 627 | 0.23 | 0.48 | 0 | 0 | 0 | 0 |
+| 2026-11-27 | 10 | 629 | 0.19 | 0.31 | 0 | 0 | 1 | 0 |
+| 2026-11-30 | 10 | 597 | 0.25 | 0.41 | 1 | 0 | 0 | 1 |
+| 2026-12-01 | 9 | 554 | 0.28 | 0.51 | 0 | 0 | 2 | 3 |
+| 2026-12-02 | 10 | 592 | 0.22 | 0.38 | 1 | 0 | 2 | 0 |
+| 2026-12-03 | 10 | 612 | 0.26 | 0.52 | 0 | 0 | 1 | 0 |
+| 2026-12-04 | 10 | 587 | 0.26 | 0.48 | 0 | 0 | 3 | 1 |
+| 2026-12-07 | 10 | 554 | 0.26 | 0.48 | 0 | 0 | 2 | 1 |
+| 2026-12-08 | 9 | 524 | 0.23 | 0.42 | 0 | 0 | 1 | 0 |
+| 2026-12-09 | 9 | 506 | 0.20 | 0.38 | 0 | 0 | 1 | 0 |

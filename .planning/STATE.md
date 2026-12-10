@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: executing
+status: complete
 progress:
   total_phases: 7
-  completed_phases: 0
+  completed_phases: 7
   total_plans: 7
-  completed_plans: 0
-  percent: 0
+  completed_plans: 7
+  percent: 100
 ---
 
 # Project State
@@ -16,13 +16,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Every surface number traces to a public file and is lookahead-free.
-**Current focus:** Phase 0: Setup
+**Current focus:** Milestone v1 complete
 
 ## Current Position
 
-Phase: 0 of 6 (Setup)
-Status: In progress
-Last activity: 2026-12-10 — project initialised
+Phase: 6 of 6 (Verify)
+Status: Phase complete — milestone ready for review
+Last activity: 2026-12-10 — all phases committed, 30 real-date reports built
 
 ## Accumulated Context
 

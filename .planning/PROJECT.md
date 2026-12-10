@@ -15,19 +15,19 @@ that was public at the as-of time (no lookahead).
 
 ### Active
 
-- [ ] INGEST-01: Download official NSE UDiFF F&O bhavcopy politely, cache with sha256 manifest
-- [ ] INGEST-02: Parse NIFTY options + futures to a typed table with provenance on every row
-- [ ] INGEST-03: As-of queries only return rows with available_at <= as_of (leak test)
-- [ ] INGEST-04: Liquidity filters flag (never delete) rows
-- [ ] IV-01: Black-76 pricing on the matching future, ACT/365 to 15:30 IST expiry
-- [ ] IV-02: Brent IV solver with no-arb bound check; out-of-bounds -> no_iv
-- [ ] IV-03: OTM smile construction and put-call parity residuals
-- [ ] SVI-01: Constrained raw-SVI weighted fit, multi-start, deterministic
-- [ ] SVI-02: Durrleman butterfly + calendar checks, flagged with location and size
-- [ ] GREEK-01: Black-76 Greeks from fitted vol (sticky strike)
-- [ ] MISP-01: Mispricing flags with provenance; ATM term structure, 25d RR/BF
-- [ ] OUT-01: CLI build/report; self-contained Plotly HTML; summary.json
-- [ ] VER-01: VERIFICATION.md, full suite green, ruff + mypy clean
+- [x] INGEST-01: Download official NSE UDiFF F&O bhavcopy politely, cache with sha256 manifest
+- [x] INGEST-02: Parse NIFTY options + futures to a typed table with provenance on every row
+- [x] INGEST-03: As-of queries only return rows with available_at <= as_of (leak test)
+- [x] INGEST-04: Liquidity filters flag (never delete) rows
+- [x] IV-01: Black-76 pricing on the matching future, ACT/365 to 15:30 IST expiry
+- [x] IV-02: Brent IV solver with no-arb bound check; out-of-bounds -> no_iv
+- [x] IV-03: OTM smile construction and put-call parity residuals
+- [x] SVI-01: Constrained raw-SVI weighted fit, multi-start, deterministic
+- [x] SVI-02: Durrleman butterfly + calendar checks, flagged with location and size
+- [x] GREEK-01: Black-76 Greeks from fitted vol (sticky strike)
+- [x] MISP-01: Mispricing flags with provenance; ATM term structure, 25d RR/BF
+- [x] OUT-01: CLI build/report; self-contained Plotly HTML; summary.json
+- [x] VER-01: VERIFICATION.md, full suite green, ruff + mypy clean
 
 ### Out of Scope
 

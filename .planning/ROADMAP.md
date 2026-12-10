@@ -13,7 +13,7 @@ phases, each ending with green tests, clean ruff and a local commit.
 - [x] **Phase 3: SVI + Arbitrage** - constrained raw-SVI fits, butterfly and calendar flags
 - [x] **Phase 4: Greeks + Mispricing** - sticky-strike Greeks, residual flags, ATM/RR/BF
 - [x] **Phase 5: Outputs** - CLI build/report, self-contained HTML, summary.json
-- [ ] **Phase 6: Verify** - full suite, leak test re-run, VERIFICATION.md
+- [x] **Phase 6: Verify** - full suite, leak test re-run, VERIFICATION.md
 
 ## Phase Details
 
