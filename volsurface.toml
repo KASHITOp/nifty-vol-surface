@@ -1,0 +1,32 @@
+# Thresholds for the volsurface engine. Every value is a logged decision (DECISIONS.md).
+# Edit here, not in code. Missing keys fall back to the same defaults in config.Settings.
+
+[filters]
+min_oi = 2210            # D-21: 5th pct of OI (units) of traded OTM rows, 30 dates (= 34 lots)
+min_price_ticks = 10     # D-06: close below 10 ticks (0.50) is excluded
+wing_sigma_ref = 0.20    # D-06: far-wing band reference vol
+wing_z_max = 3.0         # D-06: |ln(K/F)| / (sigma_ref sqrt(T)) above this is a far wing
+
+[forward]
+parity_strikes = 5       # D-23: k strikes closest to ATM by |C - P|
+min_pairs = 3            # D-23: fewer liquid pairs -> listed future (monthly) or INSUFFICIENT_DATA
+
+[svi]
+min_per_side = 5         # D-24: post-filter strikes required on EACH side of F
+sigma_min_frac = 0.5     # D-24: sigma >= frac * median log-strike spacing of the expiry
+rho_max = 0.999          # identifiability: |rho| <= 1 - 1e-3
+m_margin_spans = 1.0     # identifiability: m within quoted k-range +- this many spans
+
+[mispricing]
+vol_pts = 0.02           # D-12
+n_sigma = 2.0            # D-12
+
+[rates]
+path = "data/rates/rates.csv"   # D-22: point-in-time discount rates
+
+[stages]
+# Phase A changes, switchable only so their effects can be measured separately (A5).
+a1_liquidity = true
+a2_pit_rate = true
+a3_parity_all = true
+a4_degenerate_guard = true
