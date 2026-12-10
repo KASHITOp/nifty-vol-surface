@@ -1,5 +1,15 @@
-# Handoff (interim)
+# Handoff (interim, 2026-12-10 ~07:25 IST)
 
-Done: Phase 0 (setup), Phase 1 (ingest, 30 real dates cached 2026-10-27..2026-12-09), Phase 2 (Black-76 + IV).
-Next: Phase 3 (SVI + arbitrage).
-Resume: `cd D:\vol-surface; uv sync; uv run pytest`, then continue at Phase 3 in .planning/ROADMAP.md.
+Done and committed: Phases 0–5. 79 tests green, ruff and mypy --strict clean.
+In progress: `volsurface run-all` over the 30 real dates (about 100 s/date), then Phase 6
+(final VERIFICATION.md, which is already drafted).
+
+Resume:
+```
+cd D:\vol-surface
+uv sync
+uv run pytest
+uv run volsurface run-all      # rebuilds every report + reports/summary.json
+uv run python scripts/summarize.py
+```
+Decisions to review: DECISIONS.md (D-01 .. D-20). Blockers: none (BLOCKERS.md).
