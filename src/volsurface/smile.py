@@ -58,3 +58,26 @@ def parity_residuals(opts: pd.DataFrame, r: float = RISK_FREE_RATE) -> pd.DataFr
     m["parity_resid_bp"] = 1e4 * m["parity_resid"] / m["F"]
     m["both_liquid"] = ~m["excluded_ce"] & ~m["excluded_pe"]
     return m.drop(columns=["excluded_ce", "excluded_pe"])
+
+
+CP_GAP_BAND = 0.05  # strikes within +-5% of the forward
+
+
+def cp_gap(q: pd.DataFrame) -> pd.DataFrame:
+    """Diagnostic: per expiry, median |IV_call - IV_put| (vol points) over strikes within
+    +-5% of F where both legs pass the filters and solve. A correct forward and discount
+    factor make it ~0 (put-call parity makes both legs share one Black-76 vol)."""
+    ok = q[
+        ~q["excluded"]
+        & (q["iv_status"] == "ok")
+        & ((q["strike"] / q["F"] - 1).abs() <= CP_GAP_BAND)
+    ]
+    c = ok[ok["option_type"] == "CE"].set_index(["expiry", "strike"])["iv"]
+    p = ok[ok["option_type"] == "PE"].set_index(["expiry", "strike"])["iv"]
+    both = (c - p).dropna().abs() * 100
+    if both.empty:
+        return pd.DataFrame(
+            {"expiry": pd.Series(dtype="datetime64[ns]"), "cp_gap_vp": [], "n_cp": []}
+        )
+    g = both.groupby(level="expiry")
+    return pd.DataFrame({"cp_gap_vp": g.median(), "n_cp": g.size()}).reset_index()

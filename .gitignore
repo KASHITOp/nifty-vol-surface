@@ -8,3 +8,4 @@ data/raw/
 data/store/
 reports/
 !tests/fixtures/**
+.serena/

@@ -15,7 +15,7 @@ from volsurface.arbitrage import Violation, butterfly_violations, calendar_viola
 from volsurface.config import RISK_FREE_RATE
 from volsurface.filters import apply_liquidity_filters
 from volsurface.forwards import forwards_for_day
-from volsurface.smile import add_iv, parity_residuals
+from volsurface.smile import add_iv, cp_gap, parity_residuals
 from volsurface.svi import SVIFit, fit_svi
 
 MIN_POINTS = 5
@@ -51,6 +51,7 @@ class Surface:
     parity: pd.DataFrame = field(default_factory=pd.DataFrame)
     mispricing: pd.DataFrame = field(default_factory=pd.DataFrame)
     term: pd.DataFrame = field(default_factory=pd.DataFrame)
+    cp_gap: pd.DataFrame = field(default_factory=pd.DataFrame)
     r: float = RISK_FREE_RATE
 
     def fitted(self) -> list[Slice]:
@@ -107,6 +108,7 @@ def build_surface(day: pd.DataFrame, r: float = RISK_FREE_RATE) -> Surface:
         quotes=q,
         slices=slices,
         parity=parity_residuals(q, r),
+        cp_gap=cp_gap(q),
         r=r,
     )
     check_arbitrage(surf)
