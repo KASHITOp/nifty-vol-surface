@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from volsurface.black76 import implied_vol
-from volsurface.config import RISK_FREE_RATE
+from volsurface.config import OPTION_PRICE, RISK_FREE_RATE
 
 
 def add_iv(opts: pd.DataFrame, r: float = RISK_FREE_RATE) -> pd.DataFrame:
@@ -20,7 +20,7 @@ def add_iv(opts: pd.DataFrame, r: float = RISK_FREE_RATE) -> pd.DataFrame:
     out = opts.copy()
     ivs, st = [], []
     for px, F, K, T, ot in zip(
-        out["settle"], out["F"], out["strike"], out["T"], out["option_type"], strict=True
+        out[OPTION_PRICE], out["F"], out["strike"], out["T"], out["option_type"], strict=True
     ):
         if not (isinstance(F, float) and math.isfinite(F)):
             ivs.append(math.nan)
@@ -46,12 +46,14 @@ def parity_residuals(opts: pd.DataFrame, r: float = RISK_FREE_RATE) -> pd.DataFr
     expiries it is ~0 near ATM by construction.
     """
     key = ["expiry", "strike"]
-    cols = [*key, "settle", "row_id", "F", "T", "forward_method", "excluded"]
+    cols = [*key, OPTION_PRICE, "row_id", "F", "T", "forward_method", "excluded"]
     c = opts[opts["option_type"] == "CE"][cols]
     p = opts[opts["option_type"] == "PE"][cols]
-    m = c.merge(p[[*key, "settle", "row_id", "excluded"]], on=key, suffixes=("_ce", "_pe"))
+    m = c.merge(p[[*key, OPTION_PRICE, "row_id", "excluded"]], on=key, suffixes=("_ce", "_pe"))
     m["parity_resid"] = (
-        m["settle_ce"] - m["settle_pe"] - np.exp(-r * m["T"]) * (m["F"] - m["strike"])
+        m[f"{OPTION_PRICE}_ce"]
+        - m[f"{OPTION_PRICE}_pe"]
+        - np.exp(-r * m["T"]) * (m["F"] - m["strike"])
     )
     m["parity_resid_bp"] = 1e4 * m["parity_resid"] / m["F"]
     m["both_liquid"] = ~m["excluded_ce"] & ~m["excluded_pe"]

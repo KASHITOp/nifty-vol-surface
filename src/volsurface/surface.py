@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from volsurface import black76
+from volsurface.analytics import add_greeks, mispricing, smile_metrics
 from volsurface.arbitrage import Violation, butterfly_violations, calendar_violations, check_grid
 from volsurface.config import RISK_FREE_RATE
 from volsurface.filters import apply_liquidity_filters
@@ -48,6 +49,8 @@ class Surface:
     slices: list[Slice]
     violations: list[tuple[pd.Timestamp | None, Violation]] = field(default_factory=list)
     parity: pd.DataFrame = field(default_factory=pd.DataFrame)
+    mispricing: pd.DataFrame = field(default_factory=pd.DataFrame)
+    term: pd.DataFrame = field(default_factory=pd.DataFrame)
     r: float = RISK_FREE_RATE
 
     def fitted(self) -> list[Slice]:
@@ -104,7 +107,31 @@ def build_surface(day: pd.DataFrame, r: float = RISK_FREE_RATE) -> Surface:
         r=r,
     )
     check_arbitrage(surf)
+    surf.quotes = add_greeks(q, r)
+    surf.mispricing = mispricing(surf.quotes)
+    surf.term = term_structure(surf)
     return surf
+
+
+def term_structure(surf: Surface) -> pd.DataFrame:
+    rows = []
+    for s in surf.fitted():
+        assert s.fit is not None
+        span = s.k_max - s.k_min
+        m = smile_metrics(s.fit.params, s.T, s.k_min - span, s.k_max + span)
+        rows.append(
+            {
+                "expiry": s.expiry,
+                "T": s.T,
+                "F": s.F,
+                "forward_method": s.forward_method,
+                "n": s.fit.n,
+                "rmse_vol": s.fit.rmse_sqrtw / np.sqrt(s.T),
+                **m,
+                **s.fit.params.as_dict(),
+            }
+        )
+    return pd.DataFrame(rows)
 
 
 def check_arbitrage(surf: Surface) -> None:

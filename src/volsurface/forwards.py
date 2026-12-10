@@ -28,15 +28,20 @@ def year_frac(trade_date: pd.Timestamp, expiry: pd.Timestamp) -> float:
 
 
 def parity_forward(opts: pd.DataFrame, T: float, r: float) -> tuple[float, list[str]] | None:
-    """Median of K + e^{rT}(C - P) over the PARITY_STRIKES strikes with smallest |C - P|."""
+    """Median of K + e^{rT}(C - P) on close prices, over the PARITY_STRIKES strikes with the
+    smallest |C - P| among liquid strikes whose settle equals close."""
     floor = MIN_PRICE_TICKS * TICK
-    ok = opts[(opts["volume"] > 0) & (opts["settle"] >= floor)]
+    ok = opts[
+        (opts["volume"] > 0)
+        & (opts["close"] >= floor)
+        & ((opts["settle"] - opts["close"]).abs() <= TICK / 2)
+    ]
     c = ok[ok["option_type"] == "CE"].set_index("strike")
     p = ok[ok["option_type"] == "PE"].set_index("strike")
     both = c.index.intersection(p.index)
     if len(both) == 0:
         return None
-    diff = (c.loc[both, "settle"] - p.loc[both, "settle"]).astype(float)
+    diff = (c.loc[both, "close"] - p.loc[both, "close"]).astype(float)
     near = diff.abs().sort_values().index[:PARITY_STRIKES]
     fk = np.asarray(near, dtype=float) + math.exp(r * T) * diff.loc[near].to_numpy()
     rows = [*c.loc[near, "row_id"].astype(str), *p.loc[near, "row_id"].astype(str)]

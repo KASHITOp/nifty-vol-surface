@@ -26,7 +26,11 @@ RISK_FREE_RATE = 0.0545
 
 # D-06: liquidity filters.
 TICK = 0.05
-MIN_PRICE_TICKS = 10  # settle below 10 ticks (0.50) is flagged
+MIN_PRICE_TICKS = 10  # option close below 10 ticks (0.50) is flagged
+
+# D-17: option prices for IV are ClsPric; SttlmPric of thinly traded strikes is NSE's
+# theoretical price, so rows whose settle differs from close are flagged.
+OPTION_PRICE = "close"
 WING_SIGMA_REF = 0.20  # reference vol for the standardised-moneyness wing band
 WING_Z_MAX = 3.0  # |ln(K/F)| / (sigma_ref * sqrt(T)) above this is a far wing
 

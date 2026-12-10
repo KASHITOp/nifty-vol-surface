@@ -107,7 +107,7 @@ def _synthetic_chain(F: float = 26000.0, T: float = 20 / 365, r: float = 0.0545)
                     "expiry": pd.Timestamp("2026-12-29"),
                     "strike": K,
                     "option_type": ot,
-                    "settle": float(b.price(F, K, T, r, s, ot == "CE")),
+                    "close": float(b.price(F, K, T, r, s, ot == "CE")),
                     "F": F,
                     "T": T,
                     "row_id": f"syn#{i}{ot}",
@@ -134,7 +134,7 @@ def test_parity_check_on_synthetic_data() -> None:
     assert res["parity_resid"].abs().max() < 1e-8
     bad = chain.copy()
     hit = (bad["strike"] == 26500.0) & (bad["option_type"] == "CE")
-    bad.loc[hit, "settle"] += 12.0
+    bad.loc[hit, "close"] += 12.0
     res = parity_residuals(bad)
     flagged = res[res["parity_resid"].abs() > 1e-6]
     assert flagged["strike"].tolist() == [26500.0]

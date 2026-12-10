@@ -122,6 +122,7 @@ def test_parity_forward_recovers_F() -> None:
                     "strike": float(K),
                     "option_type": ot,
                     "settle": px,
+                    "close": px,
                     "volume": 10,
                     "row_id": f"f#{i}{ot}",
                 }
@@ -144,16 +145,18 @@ def test_liquidity_filters_flag_not_delete() -> None:
     fw = {exp: Forward(exp, 20 / 365, 26000.0, "future", "x#1")}
     opts = pd.DataFrame(
         {
-            "expiry": [exp] * 4,
-            "strike": [26000.0, 26100.0, 26200.0, 30000.0],
-            "settle": [150.0, 100.0, 0.30, 0.55],
-            "volume": [100, 0, 50, 5],
+            "expiry": [exp] * 5,
+            "strike": [26000.0, 26100.0, 26200.0, 30000.0, 25900.0],
+            "settle": [150.0, 100.0, 0.30, 0.55, 40.0],
+            "close": [150.0, 100.0, 0.30, 0.55, 61.5],
+            "volume": [100, 0, 50, 5, 9],
         }
     )
     out = apply_liquidity_filters(opts, fw)
     assert len(out) == len(opts)
-    assert out["flag_zero_volume"].tolist() == [False, True, False, False]
-    assert out["flag_below_floor"].tolist() == [False, False, True, False]
+    assert out["flag_zero_volume"].tolist() == [False, True, False, False, False]
+    assert out["flag_below_floor"].tolist() == [False, False, True, False, False]
     # 30000: k = 0.143, sigma_ref*sqrt(T) = 0.0468 -> z = 3.06 > 3
-    assert out["flag_far_wing"].tolist() == [False, False, False, True]
-    assert out["excluded"].tolist() == [False, True, True, True]
+    assert out["flag_far_wing"].tolist() == [False, False, False, True, False]
+    assert out["flag_theoretical_settle"].tolist() == [False, False, False, False, True]
+    assert out["excluded"].tolist() == [False, True, True, True, True]
