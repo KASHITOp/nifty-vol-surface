@@ -98,8 +98,7 @@ def smiles_fig(s: Surface) -> go.Figure:
         rows=rows,
         cols=cols,
         subplot_titles=[
-            f"{sl.expiry:%d-%b-%y} · {sl.T * 365:.0f}d · F {sl.F:.0f} ({sl.forward_method})"
-            for sl in fitted
+            f"{sl.expiry:%d-%b-%y} · {sl.T * 365:.0f}d · {sl.forward_method}" for sl in fitted
         ],
         vertical_spacing=0.32 / max(rows, 1),
     )
@@ -158,6 +157,7 @@ def smiles_fig(s: Surface) -> go.Figure:
             col=c,
         )
     fig.update_layout(height=290 * rows, margin={"t": 40})
+    fig.update_annotations(font_size=12)
     fig.update_yaxes(title_text="IV %", col=1)
     return fig
 
