@@ -34,7 +34,7 @@ class Slice:
     k_min: float
     k_max: float
     row_ids: list[str]
-    status: str  # fitted | insufficient_data
+    status: str  # fitted | insufficient_data | no_market_forward
 
     def provenance(self) -> dict[str, Any]:
         return {"row_ids": self.row_ids, "forward_rows": self.forward_rows.split(";")}
@@ -89,6 +89,9 @@ def build_surface(day: pd.DataFrame, r: float = RISK_FREE_RATE) -> Surface:
             "insufficient_data",
         )
         slices.append(sl)
+        if fw.method == "spot_carry":  # D-18: no market forward, so no fit
+            sl.status = "no_market_forward"
+            continue
         if len(g) < MIN_POINTS:
             continue
         fit = fit_svi(g["k"].to_numpy(), g["w"].to_numpy(), fit_weights(g, r))
