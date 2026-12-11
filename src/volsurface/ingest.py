@@ -132,11 +132,13 @@ def ingest(raw_dir: Path, store_dir: Path) -> list[Path]:
     return written
 
 
-def load_asof(store_dir: Path, as_of: datetime) -> pd.DataFrame:
-    """All stored rows that were public at `as_of` (available_at <= as_of). The only read path."""
+def load_asof(store_dir: Path, as_of: datetime, trade_date: date | None = None) -> pd.DataFrame:
+    """All stored rows that were public at `as_of` (available_at <= as_of). The only read path.
+    `trade_date` only narrows which files are read (B0: speed); the as-of filter still applies."""
     if as_of.tzinfo is None:
         raise ValueError("as_of must be timezone-aware")
-    files = sorted((store_dir / "nifty_fo").glob("*.parquet"))
+    pat = f"{trade_date.isoformat()}.parquet" if trade_date else "*.parquet"
+    files = sorted((store_dir / "nifty_fo").glob(pat))
     if not files:
         return pd.DataFrame({c: pd.Series(dtype=t) for c, t in SCHEMA.items()})
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)

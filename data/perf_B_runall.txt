@@ -1,0 +1,1 @@
+run-all, 30 dates, 6 workers (build + save + HTML report): wall 182.2 s, i.e. 6.07 s per date amortised.

@@ -1,6 +1,6 @@
 # Handoff — Nifty Volatility Surface Engine
 
-## Run 2 status (2026-12-12): Phase A done, Phase B in progress
+## Run 2 status (2026-12-12): Phase A and Phase B done
 
 **Phase A (committed "Phase A")**: settings in `volsurface.toml`; A1 OI filter (min_oi 2210,
 D-21) + exclusion ledger; A2 point-in-time rate from `data/rates/rates.csv` (one seed row,
@@ -14,7 +14,19 @@ see BLOCKERS); A3 parity forward for all expiries; A4 INSUFFICIENT_DATA guard + 
 - Reproduce: `uv run python scripts/run_stages.py . baselines` then
   `uv run python scripts/flag_diff.py`.
 
-**Phase B**: B0 profile in `data/profile_B0.txt` (SVI least squares = 80% of build time).
+**Phase B (committed "Phase B")**: B0 profile `data/profile_B0.txt` (SVI least squares was
+80% of build time). B1 quasi-explicit SVI (exact inner solve, grid + batched zoom refine, no
+Lee constraints, no warm start, D-32); B2 vectorised IV (D-33); loader reads one date's file;
+B3 `volsurface run-all --workers N` across dates, byte-identical to 1 worker (tested).
+- Warm single-process build: median 24.1 s -> 6.7 s per date; run-all 30 dates with 6 workers
+  in 182 s. One date measured 11.0 s in one pass (BLOCKERS B-03).
+- B4 vs post_A: max |dIV| 0.026 vol pts (limit 0.05), RMSE never worse by > 0.0004 (limit
+  0.02), but 3 extra Lee-wing flags where the new fitter found a lower objective with the
+  vertex beyond the data (BLOCKERS B-02, needs your decision). `reports/perf_B.md`.
+- `baselines/post_B/` = Phase B outputs, same schema.
+
+**Open blockers**: B-01 rates rows (needs you), B-02 B4 flag-set difference (needs you),
+B-03 timing variance (minor).
 
 ---
 

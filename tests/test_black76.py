@@ -139,3 +139,32 @@ def test_parity_check_on_synthetic_data() -> None:
     flagged = res[res["parity_resid"].abs() > 1e-6]
     assert flagged["strike"].tolist() == [26500.0]
     assert flagged["parity_resid"].iloc[0] == pytest.approx(12.0)
+
+
+def test_vectorised_iv_matches_scalar() -> None:
+    F, T, r = 26000.0, 20 / 365, 0.0545
+    Ks = np.linspace(20000, 32000, 61)
+    rows = []
+    for K in Ks:
+        for c in (True, False):
+            for s in (0.05, 0.13, 0.4, 2.0):
+                rows.append((float(b.price(F, K, T, r, s, c)), K, c))
+    rows += [
+        (0.0, 26000.0, True),
+        (1.0, 20000.0, True),
+        (30000.0, 26000.0, True),
+        (float(b.price(F, 26000.0, T, r, 6.0, True)), 26000.0, True),
+    ]
+    px, K, c = (np.array(x) for x in zip(*rows, strict=True))
+    iv, st = b.implied_vol_vec(px, F, K, T, r, c)
+    for i, (p_, k_, c_) in enumerate(rows):
+        iv1, st1 = b.implied_vol(p_, F, k_, T, r, bool(c_))
+        assert st[i] == st1
+        if st1 != "ok":
+            assert math.isnan(iv[i])
+            continue
+        # both reprice the input; deep ITM the price barely moves with vol, so only OTM
+        # quotes (the ones the fit uses) must agree on the vol itself
+        assert abs(float(b.price(F, k_, T, r, iv[i], bool(c_))) - p_) <= 1e-9 * p_
+        if (k_ >= F) == bool(c_):
+            assert abs(iv[i] - iv1) < 1e-12

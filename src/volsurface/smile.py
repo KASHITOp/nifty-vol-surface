@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 import pandas as pd
 
-from volsurface.black76 import implied_vol
+from volsurface.black76 import implied_vol_vec
 from volsurface.config import OPTION_PRICE, RISK_FREE_RATE
 
 
@@ -18,18 +16,18 @@ def add_iv(opts: pd.DataFrame, r: float = RISK_FREE_RATE) -> pd.DataFrame:
     use_in_fit = OTM and not excluded and iv_status == ok.
     """
     out = opts.copy()
-    ivs, st = [], []
-    for px, F, K, T, ot in zip(
-        out[OPTION_PRICE], out["F"], out["strike"], out["T"], out["option_type"], strict=True
-    ):
-        if not (isinstance(F, float) and math.isfinite(F)):
-            ivs.append(math.nan)
-            st.append("no_forward")
-            continue
-        iv, s = implied_vol(float(px), F, float(K), float(T), r, ot == "CE")
-        ivs.append(iv)
-        st.append(s)
-    out["iv"] = np.asarray(ivs, dtype=float)
+    F = out["F"].to_numpy(dtype=float)
+    iv, st = implied_vol_vec(
+        out[OPTION_PRICE].to_numpy(dtype=float),
+        F,
+        out["strike"].to_numpy(dtype=float),
+        out["T"].to_numpy(dtype=float),
+        r,
+        (out["option_type"] == "CE").to_numpy(dtype=bool),
+    )
+    st[~np.isfinite(F)] = "no_forward"
+    iv[~np.isfinite(F)] = np.nan
+    out["iv"] = iv
     out["iv_status"] = pd.Series(st, index=out.index, dtype="string")
     out["no_iv"] = out["iv_status"] != "ok"
     out["otm"] = np.where(

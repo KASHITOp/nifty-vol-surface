@@ -28,8 +28,9 @@ code{font-size:.8rem}
 """
 
 
-def _fig_html(fig: go.Figure, first: bool) -> str:
-    return str(fig.to_html(full_html=False, include_plotlyjs=first))
+def _fig_html(fig: go.Figure, first: bool, div_id: str) -> str:
+    # fixed div ids: plotly's default is a random uuid, which breaks byte-identical reports
+    return str(fig.to_html(full_html=False, include_plotlyjs=first, div_id=div_id))
 
 
 def _table(df: pd.DataFrame, floatfmt: str = "{:.4f}") -> str:
@@ -284,13 +285,13 @@ def render(s: Surface, as_of: datetime) -> str:
         f"calendar, {a['lee_wing']} Lee wing, {a['negative_variance']} negative variance · "
         f"{summ['n_mispricing']} mispricing flags</p>",
         "<h2>Surface (raw SVI per expiry)</h2>",
-        _fig_html(surface_fig(s), True),
+        _fig_html(surface_fig(s), True, "fig-surface"),
         "<p class='note'>IV from Black-76 on the forward of each expiry; SVI fitted to OTM "
         "close prices. Market points shown are those used in the fit.</p>",
         "<h2>Smiles with SVI overlay</h2>",
-        _fig_html(smiles_fig(s), False),
+        _fig_html(smiles_fig(s), False, "fig-smiles"),
         "<h2>Term structure</h2>",
-        _fig_html(term_fig(s), False),
+        _fig_html(term_fig(s), False, "fig-term"),
         _table(term),
         "<h2>Arbitrage flags</h2><p class='note'>Butterfly: Durrleman g(k) &lt; 0 on the "
         "slice's data range ±25%. Calendar: total variance falls between consecutive expiries "

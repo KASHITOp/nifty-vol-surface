@@ -37,8 +37,8 @@ def test_noisy_fit_is_close_and_deterministic() -> None:
     rng = np.random.default_rng(42)
     iv = TRUE.iv(K_GRID, T) + rng.normal(0, 0.002, K_GRID.size)  # 0.2 vol pt noise
     w = iv**2 * T
-    f1 = fit_svi(K_GRID, w, seed=7)
-    f2 = fit_svi(K_GRID, w, seed=7)
+    f1 = fit_svi(K_GRID, w)
+    f2 = fit_svi(K_GRID, w)
     assert f1.params == f2.params
     fitted = f1.params.iv(K_GRID, T)
     # residual RMSE close to the injected noise, and the fitted curve close to the truth

@@ -68,3 +68,24 @@ def test_build_refuses_data_not_yet_public(root: Path) -> None:
         main(
             ["--root", str(root), "build", "--date", "2026-12-09", "--as-of", "2026-12-09T17:59:59"]
         )
+
+
+def _run_all(tmp: Path, workers: int) -> dict[str, bytes]:
+    r = tmp / f"w{workers}"
+    raw = r / "data" / "raw"
+    raw.mkdir(parents=True)
+    for ymd in (D1, D2):
+        shutil.copy(fixture_zip(ymd), raw)
+    (r / "data" / "rates").mkdir()
+    shutil.copy(REPO_RATES, r / "data" / "rates" / "rates.csv")
+    assert main(["--root", str(r), "ingest"]) == 0
+    assert main(["--root", str(r), "run-all", "--workers", str(workers)]) == 0
+    out = sorted([*(r / "data/store/surface").rglob("*.*"), *(r / "reports").glob("*.*")])
+    return {str(p.relative_to(r)): p.read_bytes() for p in out}
+
+
+def test_run_all_parallel_is_byte_identical(tmp_path: Path) -> None:
+    one, many = _run_all(tmp_path, 1), _run_all(tmp_path, 2)
+    assert set(one) == set(many) and len(one) >= 2 * 6 + 1
+    for name in one:
+        assert one[name] == many[name], name

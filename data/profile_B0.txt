@@ -1,0 +1,60 @@
+Fri Dec 11 23:46:15 2026    C:\Users\karta\AppData\Local\Temp\claude\s\393709552687\scratchpad\b0.prof
+
+         9603521 function calls (9588510 primitive calls) in 118.111 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1943 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.003    0.003  118.471  118.471 D:\vol-surface\src\volsurface\cli.py:31(surface_for)
+        1    0.005    0.005  107.693  107.693 D:\vol-surface\src\volsurface\surface.py:111(build_surface)
+       18    0.016    0.001   97.593    5.422 D:\vol-surface\src\volsurface\surface.py:147(fit_slice)
+        8    0.097    0.012   94.696   11.837 D:\vol-surface\src\volsurface\svi.py:74(fit_svi)
+      136    0.007    0.000   94.488    0.695 D:\vol-surface\.venv\Lib\site-packages\scipy\_lib\_util.py:650(inner)
+      136    0.026    0.000   94.480    0.695 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\least_squares.py:266(least_squares)
+      136    0.006    0.000   94.183    0.693 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\trf.py:113(trf)
+      136    9.017    0.066   94.173    0.692 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\trf.py:206(trf_bounds)
+    54646    0.523    0.000   17.306    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\least_squares.py:262(__call__)
+    30128    4.041    0.000   16.261    0.001 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:57(solve_lsq_trust_region)
+    30264    0.282    0.000   15.242    0.001 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:741(fun)
+    24382    0.228    0.000   14.770    0.001 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:748(jac)
+    24382    0.579    0.000   12.963    0.001 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:711(_update_jac)
+    24246    0.632    0.000   11.988    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:447(__call__)
+        1    0.054    0.054   10.731   10.731 D:\vol-surface\src\volsurface\ingest.py:135(load_asof)
+   256387    4.931    0.000   10.274    0.000 D:\vol-surface\.venv\Lib\site-packages\numpy\linalg\_linalg.py:2615(norm)
+    24382    5.794    0.000   10.234    0.000 D:\vol-surface\src\volsurface\svi.py:102(jac)
+    24253    1.386    0.000    9.684    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\linalg\_decomp_svd.py:37(svd)
+       30    0.004    0.000    9.614    0.320 D:\vol-surface\.venv\Lib\site-packages\pandas\io\parquet.py:573(read_parquet)
+    68314    4.572    0.000    9.074    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:106(phi_and_derivative)
+       30    0.005    0.000    8.772    0.292 D:\vol-surface\.venv\Lib\site-packages\pandas\io\parquet.py:276(read)
+    30400    0.485    0.000    8.705    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:705(_update_fun)
+       30    0.002    0.000    8.191    0.273 D:\vol-surface\.venv\Lib\site-packages\pyarrow\parquet\core.py:1903(read_table)
+    30264    0.375    0.000    7.518    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:422(__call__)
+    54646    1.228    0.000    6.765    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_differentiable_functions.py:686(_update_x)
+
+
+Fri Dec 11 23:46:15 2026    C:\Users\karta\AppData\Local\Temp\claude\s\393709552687\scratchpad\b0.prof
+
+         9603521 function calls (9588510 primitive calls) in 118.111 seconds
+
+   Ordered by: internal time
+   List reduced from 1943 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      136    9.017    0.066   94.173    0.692 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\trf.py:206(trf_bounds)
+    24382    5.794    0.000   10.234    0.000 D:\vol-surface\src\volsurface\svi.py:102(jac)
+   256387    4.931    0.000   10.274    0.000 D:\vol-surface\.venv\Lib\site-packages\numpy\linalg\_linalg.py:2615(norm)
+    68314    4.572    0.000    9.074    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:106(phi_and_derivative)
+    30128    4.041    0.000   16.261    0.001 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:57(solve_lsq_trust_region)
+    24253    4.003    0.000    4.003    0.000 {built-in method scipy.linalg._batched_linalg._svd}
+       30    3.961    0.132    3.961    0.132 D:\vol-surface\.venv\Lib\site-packages\pyarrow\parquet\core.py:1540(read)
+   365316    3.930    0.000    3.930    0.000 {method 'dot' of 'numpy.ndarray' objects}
+   266435    3.748    0.000    3.748    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    24525    3.558    0.000    4.789    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:467(CL_scaling_vector)
+    30264    3.183    0.000    5.421    0.000 D:\vol-surface\.venv\Lib\site-packages\scipy\optimize\_lsq\common.py:440(make_strictly_feasible)
+       30    2.838    0.095    4.229    0.141 D:\vol-surface\.venv\Lib\site-packages\pyarrow\parquet\core.py:1401(__init__)
+    30549    2.715    0.000    2.910    0.000 D:\vol-surface\src\volsurface\svi.py:31(w)
+    22414    2.656    0.000    4.751    0.000 D:\vol-surface\src\volsurface\black76.py:29(price)
+    24518    1.932    0.000    2.541    0.000 D:\vol-surface\.venv\Lib\site-packages\numpy\lib\_shape_base_impl.py:607(column_stack)
+
+

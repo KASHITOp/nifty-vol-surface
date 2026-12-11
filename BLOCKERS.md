@@ -17,3 +17,23 @@ was not verified. Every build uses this row. The run was offline and told not to
 data or add rates from memory. Needed from you: approve a source (e.g. RBI weekly auction
 results) and supply rows with their real publication datetimes; run `volsurface ingest` to
 refresh the manifest sha256.
+
+## B-02 (open): B4 "identical flag sets" fails on 3 Lee-wing flags
+
+The Phase B fitter matches post_A on every quoted strike (max |dIV| 0.026 vol pts, limit 0.05;
+RMSE never worse by more than 0.0004 vol pts, limit 0.02) but adds 3 Lee-wing flags:
+2026-10-27 (2026-11-17 right), 2026-12-07 (2027-02-23 right), 2026-12-08 (2027-01-05 right).
+In each the new fitter reaches a lower objective with the SVI vertex beyond the last quoted
+strike, where the wing slope is not pinned by data (slope ~1 vs 33-48). The old fit stopped at
+a slightly worse point. Tolerances were not loosened. Decision needed from you: accept the new
+fitter (flags follow the better optimum), or add an identifiability rule for wings beyond the
+data (e.g. keep m inside the quoted range), which must be decided before seeing its flag
+effect. Details: reports/perf_B.md.
+
+## B-03 (open, minor): one date measured above 10 s in one timing pass
+
+Warm single-process build times: median 6.7 s over 30 dates; 2026-10-29 measured 10.98 s in the
+final pass but 6.78 s when timed alone minutes earlier (run-to-run variance on this machine,
+external drive). Where the time goes (reports/perf_B.md, B0 profile): the SVI grid + refine
+(~4-5 s for 8-9 fitted expiries), vectorised IV and pandas filtering (~1-2 s). A faster refine
+(fewer candidates) would change fits after B4 was measured, so it was not done.

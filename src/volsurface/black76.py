@@ -73,6 +73,47 @@ def implied_vol(
     return float(iv), "ok"
 
 
+def implied_vol_vec(
+    px: ArrayLike, F: ArrayLike, K: ArrayLike, T: ArrayLike, r: float, is_call: ArrayLike
+) -> tuple[Arr, NDArray[np.str_]]:
+    """Vectorised implied_vol (B2, D-32): same statuses and bounds; the root is found by
+    bisection on [VOL_LO, VOL_HI] to a bracket width below 1e-15 (price is increasing in vol),
+    matching the scalar Brent solve (xtol 1e-15) to rounding."""
+    px_, F_, K_, T_ = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (px, F, K, T)))
+    c = np.broadcast_to(np.asarray(is_call, dtype=bool), px_.shape)
+    n = px_.shape
+    iv = np.full(n, np.nan)
+    st = np.full(n, "ok", dtype="<U15")
+    with np.errstate(all="ignore"):
+        good = np.isfinite(px_ + F_ + K_ + T_) & (np.minimum(np.minimum(F_, K_), T_) > 0)
+        good &= px_ > 0
+        st[~good] = "bad_input"
+        df = np.exp(-r * T_)
+        lo = df * np.maximum(np.where(c, F_ - K_, K_ - F_), 0.0)
+        hi = df * np.where(c, F_, K_)
+        below = good & (px_ <= lo)
+        above = good & ~below & (px_ >= hi)
+        st[below], st[above] = "below_intrinsic", "above_max"
+        todo = good & ~below & ~above
+        flo = price(F_, K_, T_, r, VOL_LO, c) - px_
+        fhi = price(F_, K_, T_, r, VOL_HI, c) - px_
+        oor = todo & ((flo > 0) | (fhi < 0))
+        st[oor] = "out_of_range"
+        todo &= ~oor
+        at_lo = todo & (flo == 0)
+        iv[at_lo] = VOL_LO
+        todo &= ~at_lo
+        a = np.full(int(todo.sum()), VOL_LO)
+        b = np.full(int(todo.sum()), VOL_HI)
+        args = (F_[todo], K_[todo], T_[todo], r)
+        for _ in range(64):  # 4.9 / 2^64 < 1e-18
+            mid = 0.5 * (a + b)
+            up = price(*args, mid, c[todo]) - px_[todo] > 0
+            b, a = np.where(up, mid, b), np.where(up, a, mid)
+        iv[todo] = 0.5 * (a + b)
+    return iv, st
+
+
 def greeks(
     F: ArrayLike, K: ArrayLike, T: ArrayLike, r: ArrayLike, sigma: ArrayLike, is_call: ArrayLike
 ) -> dict[str, Arr]:

@@ -116,8 +116,9 @@ def save_surface(s: Surface, store_dir: Path) -> Path:
     return d
 
 
-def update_summary(path: Path, s: Surface) -> None:
+def update_summary(path: Path, records: dict[str, dict[str, Any]]) -> None:
+    """Merge {trade_date: summary_record} into summary.json (single writer: the parent)."""
     data: dict[str, Any] = json.loads(path.read_text()) if path.exists() else {}
-    data[str(s.trade_date.date())] = _clean(summary_record(s))
+    data |= {d: _clean(rec) for d, rec in records.items()}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(dict(sorted(data.items())), indent=2, default=str))

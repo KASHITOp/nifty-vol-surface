@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
 from volsurface import config
 from volsurface.fetch import fetch_recent
 from volsurface.ingest import ingest, load_asof
-from volsurface.outputs import save_surface, update_summary
+from volsurface.outputs import save_surface, summary_record, update_summary
 from volsurface.rates import load_rate, write_manifest
 from volsurface.report import write_report
 from volsurface.surface import Surface, build_surface
@@ -30,7 +33,7 @@ def build_cutoff(d: date) -> datetime:
 
 def surface_for(root: Path, d: date, as_of: datetime, st: config.Settings) -> Surface:
     """As-of safe: bhavcopy rows with available_at <= as_of, rate published <= as_of."""
-    rows = load_asof(root / config.STORE_DIR, as_of)
+    rows = load_asof(root / config.STORE_DIR, as_of, d)
     day = rows[rows["trade_date"].dt.date == d]
     if day.empty:
         raise SystemExit(f"no bhavcopy for {d} is public as of {as_of.isoformat()}")
@@ -43,8 +46,35 @@ def surface_for(root: Path, d: date, as_of: datetime, st: config.Settings) -> Su
 def build(root: Path, d: date, as_of: datetime, st: config.Settings | None = None) -> Surface:
     s = surface_for(root, d, as_of, st or config.load_settings(root / "volsurface.toml"))
     save_surface(s, root / config.STORE_DIR)
-    update_summary(root / config.REPORT_DIR / "summary.json", s)
+    update_summary(root / config.REPORT_DIR / "summary.json", {str(d): summary_record(s)})
     return s
+
+
+def _build_report(job: tuple[str, str]) -> tuple[str, dict[str, Any], str]:
+    """run-all worker (B3): one trade date, its own output files; summary goes to the parent."""
+    root, d_iso = Path(job[0]), date.fromisoformat(job[1])
+    s = surface_for(
+        root, d_iso, build_cutoff(d_iso), config.load_settings(root / "volsurface.toml")
+    )
+    save_surface(s, root / config.STORE_DIR)
+    page = write_report(s, build_cutoff(d_iso), root / config.REPORT_DIR)
+    return job[1], summary_record(s), str(page)
+
+
+def run_all(root: Path, workers: int) -> None:
+    """Build + report every ingested date, parallel across DATES (never across expiries)."""
+    jobs = [
+        (str(root), fp.stem)
+        for fp in sorted((root / config.STORE_DIR / "nifty_fo").glob("*.parquet"))
+    ]
+    if workers <= 1:
+        results = [_build_report(j) for j in jobs]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            results = list(ex.map(_build_report, jobs))  # map keeps date order
+    update_summary(root / config.REPORT_DIR / "summary.json", {d: rec for d, rec, _ in results})
+    for _, _, page in results:
+        print(page)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,7 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--date", required=True, help="trade date YYYY-MM-DD")
         p.add_argument("--as-of", help="ISO timestamp (default: --date 18:00 IST)")
-    sub.add_parser("run-all", help="build + report every ingested trade date")
+    ra = sub.add_parser("run-all", help="build + report every ingested trade date")
+    ra.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = ap.parse_args(argv)
     root: Path = args.root
 
@@ -90,11 +121,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         return 0
     if args.cmd == "run-all":
-        store = root / config.STORE_DIR / "nifty_fo"
-        for fp in sorted(store.glob("*.parquet")):
-            d = date.fromisoformat(fp.stem)
-            s = build(root, d, build_cutoff(d))
-            print(write_report(s, build_cutoff(d), root / config.REPORT_DIR))
+        run_all(root, args.workers)
         return 0
     return 2
 
