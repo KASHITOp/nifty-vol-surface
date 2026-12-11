@@ -1,0 +1,21 @@
+stage,cause,change,date,type,expiry,where,metric,expiry_status_after,reason_after
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-10-27,lee_wing,2026-11-17,right,-0.21227882269924825,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-10-27,lee_wing,2026-12-01,right,-2.5705646204095336,fitted,
+A1,A1 liquidity filter (OI >= min_oi),appeared,2026-10-27,mispricing,2026-11-09,20400PE,0.02240886254490909,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-11-11,lee_wing,2026-12-15,left,-11.897834215691331,insufficient_data,1 points < 5
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-11-23,lee_wing,2026-12-22,right,-14.987407189816675,fitted,
+A1,A1 liquidity filter (OI >= min_oi),appeared,2026-11-27,lee_wing,2027-02-23,right,-1.3814118165598703,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-12-01,mispricing,2026-12-15,28650CE,0.02144633632719184,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-12-02,butterfly,2027-02-23,,-519.3633682672712,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-12-02,lee_wing,2027-02-23,right,-22.046744932337866,fitted,
+A1,A1 liquidity filter (OI >= min_oi),appeared,2026-12-02,mispricing,2026-12-15,23000PE,0.020242479182080275,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-12-04,lee_wing,2027-02-23,right,-2.176092451185797,fitted,
+A1,A1 liquidity filter (OI >= min_oi),appeared,2026-12-07,lee_wing,2027-01-05,right,-0.552817353279571,fitted,
+A1,A1 liquidity filter (OI >= min_oi),disappeared,2026-12-07,lee_wing,2027-02-23,right,-0.26166456753152634,fitted,
+A1+A2+A3,A3 parity forward for all expiries,disappeared,2026-11-04,butterfly,2028-12-26,,-0.05087940627667208,insufficient_data,forward: 1 liquid pairs < 3 and no listed future
+A1+A2+A3,A3 parity forward for all expiries,appeared,2026-11-26,lee_wing,2027-01-25,left,-0.24569504941499387,fitted,
+A1+A2+A3,A3 parity forward for all expiries,appeared,2026-12-04,lee_wing,2027-02-23,right,-5.320095986118156,fitted,
+A1+A2+A3,A3 parity forward for all expiries,disappeared,2026-12-04,mispricing,2026-12-29,30000CE,0.023338100757550023,fitted,
+A1+A2+A3,A3 parity forward for all expiries,appeared,2026-12-08,lee_wing,2027-02-23,right,-3.899877877321864,fitted,
+post_A,"A4 degenerate guard (min_per_side, sigma_min)",disappeared,2026-10-29,lee_wing,2027-06-29,right,-3.2508628992959965,insufficient_data,4 puts / 4 calls after filters; need 5 on each side of F
+post_A,"A4 degenerate guard (min_per_side, sigma_min)",disappeared,2026-11-23,lee_wing,2027-12-28,right,-0.7197703909823927,insufficient_data,12 puts / 4 calls after filters; need 5 on each side of F

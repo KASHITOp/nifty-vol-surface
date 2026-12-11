@@ -6,6 +6,8 @@ __pycache__/
 .ruff_cache/
 data/raw/
 data/store/
-reports/
+reports/*
+!reports/flag_diff_A*
+!reports/perf_B.md
 !tests/fixtures/**
 .serena/

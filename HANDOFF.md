@@ -1,12 +1,20 @@
 # Handoff — Nifty Volatility Surface Engine
 
-## Run 2 status (2026-12-11, unattended): Phase A0 done
+## Run 2 status (2026-12-12): Phase A done, Phase B in progress
 
-- A0 committed: `baselines/pre_A/` (30 dates; flags lee_wing 28, mispricing 6, butterfly 4,
-  calendar 1; CP_GAP median 0.23 vol pts; runtime median 42 s/date under 6 workers).
-- Next: Phase A (A1 OI filter + ledger, A2 point-in-time rates, A3 parity forwards,
-  A4 degenerate guard, A5 staged re-runs and flag diff), then Phase B (speed).
-- Resume: `uv run pytest`; decisions from D-21 on in DECISIONS.md.
+**Phase A (committed "Phase A")**: settings in `volsurface.toml`; A1 OI filter (min_oi 2210,
+D-21) + exclusion ledger; A2 point-in-time rate from `data/rates/rates.csv` (one seed row,
+see BLOCKERS); A3 parity forward for all expiries; A4 INSUFFICIENT_DATA guard + sigma floor.
+- Flags 39 -> 33 (butterfly 4->2, calendar 1->1, Lee 28->24, mispricing 6->6).
+- CP_GAP median 0.238 -> 0.180 vol pts. RMSE median 0.188 -> 0.181 vol pts.
+- Full diff, attribution, sensitivity and call-outs: `reports/flag_diff_A.md`.
+- Baselines: `baselines/pre_A/`, `baselines/stages_A/`, `baselines/post_A/`.
+- Leak guards: `data/leak_guard_demo.log` shows both leak tests failing with the guard
+  removed and passing once restored.
+- Reproduce: `uv run python scripts/run_stages.py . baselines` then
+  `uv run python scripts/flag_diff.py`.
+
+**Phase B**: B0 profile in `data/profile_B0.txt` (SVI least squares = 80% of build time).
 
 ---
 

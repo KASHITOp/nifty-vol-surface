@@ -19,6 +19,32 @@ STAGES = [  # (label, dir, change attributed when moving INTO this stage)
     ("A1+A2+A3", B / "stages_A/a1_a2_a3", "A3 parity forward for all expiries"),
     ("post_A", B / "post_A", "A4 degenerate guard (min_per_side, sigma_min)"),
 ]
+CALLOUTS = """
+### Reading the surviving flags (judgement, checked against the fitted parameters)
+
+- **Large left-wing Lee flags (slope 7 to 50) look like extrapolation artefacts, not market
+  arbitrage.** Example: 2026-11-27, expiry 2027-01-25: m = -0.45 while the lowest quoted k is
+  -0.21, rho = -0.999 (at its bound), sigma = 0.023. The vertex sits outside the quoted range,
+  so the asymptotic left-wing slope b(1 - rho) ~ 50 is never observed in the data. The same
+  pattern holds for 2026-11-17 (2026-12-01) and 2026-12-01 (2026-12-15). The Lee check is
+  asymptotic by construction, so these are kept as flags (non-negotiable 2), but they should
+  be read as "the fit's wing is unidentified", not as tradeable arbitrage.
+- **Butterfly 2026-11-03 (2026-12-29, g = -0.018) and 2026-11-30 (2027-01-25, g = -0.026)**
+  are small, on well-quoted monthlies (n_put 64-68), with fit RMSE 0.07-0.17 vol pts. They
+  could be real but are within what a 0.05-tick close-price grid can produce; worth a look
+  with intraday data, not actionable from the bhavcopy alone.
+- **Calendar 2026-10-27 (2026-11-17 -> 2026-11-23, size -4e-5 in total variance)** is a
+  hair below zero between two weeklies six days apart: numerically real, economically noise.
+- **2026-12-09, 2027-06-29: CP_GAP = 2.5e-14 vol pts**, i.e. call and put closes are exactly
+  parity-consistent at one vol. Traded closes never do that; these closes look like NSE model
+  prices even though volume > 0 and settle = close. The Lee flag on that expiry (slope 2.25)
+  should be treated as a data-quality symptom. Not filtered: a new filter was not specified
+  and would be chosen after seeing a flag outcome.
+- **The -519 butterfly on 2026-12-02 (2027-02-23)**, the sigma -> 0 V-shape from run 1,
+  vanished at the A1 stage (OI filter), not because of the A4 sigma floor.
+- **Mispricing flags** (6 before, 6 after, 3 of them new) all sit just above the 0.02 vol
+  floor (0.020-0.028); they are deep OTM strikes (23000 PE, 28650-30000 CE).
+"""
 TYPES = ["butterfly", "calendar", "lee_wing", "negative_variance", "mispricing"]
 
 
@@ -329,7 +355,7 @@ def main() -> None:
         for k, f in sorted(flags["post_A"].items())
     ]
     md.append(table(pd.DataFrame(surv)) if surv else "None.")
-    md.append("\n\n<!-- CALLOUTS -->\n")
+    md.append(CALLOUTS)
     rt0 = [s["runtime_s"] for s in pre]
     rt1 = [s["runtime_s"] for s in post]
     md.append(
