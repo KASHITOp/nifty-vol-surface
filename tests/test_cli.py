@@ -11,6 +11,8 @@ import pytest
 from tests.conftest import D1, D2, fixture_zip
 from volsurface.cli import main
 
+REPO_RATES = Path(__file__).parents[1] / "data" / "rates" / "rates.csv"
+
 
 @pytest.fixture(scope="module")
 def root(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -19,6 +21,8 @@ def root(tmp_path_factory: pytest.TempPathFactory) -> Path:
     raw.mkdir(parents=True)
     for ymd in (D1, D2):
         shutil.copy(fixture_zip(ymd), raw)
+    (r / "data" / "rates").mkdir()
+    shutil.copy(REPO_RATES, r / "data" / "rates" / "rates.csv")
     assert main(["--root", str(r), "ingest"]) == 0
     assert main(["--root", str(r), "report", "--date", "2026-12-09"]) == 0
     return r

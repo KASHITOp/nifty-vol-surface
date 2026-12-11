@@ -71,7 +71,14 @@ def _lin_init(k: Arr, w: Arr, wt: Arr, m: float, s: float) -> Arr:
     return np.array([a, b, rho, m, s])
 
 
-def fit_svi(k: Arr, w: Arr, weights: Arr | None = None, seed: int = 0, n_random: int = 8) -> SVIFit:
+def fit_svi(
+    k: Arr,
+    w: Arr,
+    weights: Arr | None = None,
+    seed: int = 0,
+    n_random: int = 8,
+    sigma_min: float = 1e-4,
+) -> SVIFit:
     """Constraints become box bounds by fitting v = (min_w, b, rho, m, sigma), with
     a = min_w - b sigma sqrt(1 - rho^2) and min_w >= 0; solved with trust-region least squares."""
     k = np.asarray(k, dtype=float)
@@ -108,7 +115,7 @@ def fit_svi(k: Arr, w: Arr, weights: Arr | None = None, seed: int = 0, n_random:
         )
         return np.asarray(J * (sw / scale)[:, None])
 
-    lo = np.array([0.0, 0.0, -RHO_MAX, kmin - span, 1e-4])
+    lo = np.array([0.0, 0.0, -RHO_MAX, kmin - span, sigma_min])
     hi = np.array([2 * float(w.max()), 50.0, RHO_MAX, kmax + span, 5.0])
 
     rng = np.random.default_rng(seed)

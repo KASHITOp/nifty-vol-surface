@@ -1,0 +1,2 @@
+rate_pct,instrument,auction_date,published_at_ist,source_url,notes
+5.45,182-day T-bill cut-off implicit yield,2026-06-24,2026-06-25T09:00:00+05:30,https://www.rbi.org.in/SCRIPTs/BS_ViewBulletin.aspx?Id=24407,"Seed row (D-09). Exact RBI release time not verified; published_at set conservatively to next day 09:00 IST. Value 5.45 = the 5.4499 cut-off rounded as in D-09 (the rate used before A2). Used as a continuously compounded rate (rate_pct/100)."

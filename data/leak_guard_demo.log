@@ -1,0 +1,21 @@
+# Leak-guard demo, 2026-12-11T22:57:30+05:30. Each guard is removed, its leak test is run (must FAIL), then the guard is restored (must PASS).
+
+## 1. rates.py guard removed: 'if pub <= cutoff and (...)' -> 'if True and (...)'
+50:        if True and (best is None or pub >= best["_pub"]):  # the no-lookahead guard
+>       assert s2.r == pytest.approx(0.0545)
+E       assert 0.5 == 0.0545 ± 5.4e-08
+E         comparison failed
+tests\test_phase_a.py:214: AssertionError
+FAILED tests/test_phase_a.py::test_planted_future_rate_never_leaks - assert 0...
+### restored:
+.                                                                        [100%]
+
+## 2. ingest.load_asof guard removed: 'df[df["available_at"] <= as_of]' -> 'df'
+143:    return df.reset_index(drop=True)
+E       AssertionError: assert Timestamp('2026-12-10 00:00:00') not in {Timestamp('2026-12-08 00:00:00'), Timestamp('2026-12-09 00:00:00'), Timestamp('2026-12-10 00:00:00')}
+E        +  where Timestamp('2026-12-10 00:00:00') = <class 'pandas.Timestamp'>('2026-12-10')
+E        +    where <class 'pandas.Timestamp'> = pd.Timestamp
+E        +  and   {Timestamp('2026-12-08 00:00:00'), Timestamp('2026-12-09 00:00:00'), Timestamp('2026-12-10 00:00:00')} = set(0      2026-12-08\n1      2026-12-08\n2      2026-12-08\n3      2026-12-08\n4      2026-12-08\n          ...    \n6038   202... 2026-12-10\n6040   2026-12-10\n6041   2026-12-10\n6042   2026-12-10\nName: trade_date, Length: 6043, dtype: datetime64[ns])
+E       Failed: DID NOT RAISE SystemExit
+### restored:
+..                                                                       [100%]

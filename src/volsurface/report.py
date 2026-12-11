@@ -44,6 +44,10 @@ def _table(df: pd.DataFrame, floatfmt: str = "{:.4f}") -> str:
 
 def surface_fig(s: Surface) -> go.Figure:
     fitted = [sl for sl in s.fitted() if sl.fit is not None]
+    if not fitted:
+        return go.Figure(
+            layout={"title": "No expiry fitted on this date (see Expiries not fitted)"}
+        )
     k = np.linspace(
         float(np.median([sl.k_min for sl in fitted])),
         float(np.median([sl.k_max for sl in fitted])),
@@ -92,6 +96,8 @@ def surface_fig(s: Surface) -> go.Figure:
 
 def smiles_fig(s: Surface) -> go.Figure:
     fitted = [sl for sl in s.fitted() if sl.fit is not None]
+    if not fitted:
+        return go.Figure(layout={"title": "No expiry fitted on this date"})
     cols = 3
     rows = math.ceil(len(fitted) / cols)
     fig = make_subplots(
@@ -164,6 +170,8 @@ def smiles_fig(s: Surface) -> go.Figure:
 
 def term_fig(s: Surface) -> go.Figure:
     t = s.term
+    if t.empty:
+        return go.Figure(layout={"title": "No expiry fitted on this date"})
     fig = make_subplots(rows=1, cols=2, subplot_titles=["ATM IV (k = 0)", "25Δ RR and BF"])
     fig.add_trace(
         go.Scatter(x=t["expiry"], y=t["atm_iv"] * 100, mode="lines+markers", name="ATM IV %"),
@@ -182,6 +190,35 @@ def term_fig(s: Surface) -> go.Figure:
     )
     fig.update_layout(height=380, margin={"t": 40})
     return fig
+
+
+def unfitted(s: Surface) -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "expiry": str(sl.expiry.date()),
+                "days": sl.T * 365,
+                "forward": sl.forward_method,
+                "status": sl.status,
+                "reason": sl.reason,
+                "n_put": sl.extra.get("n_put"),
+                "n_call": sl.extra.get("n_call"),
+                "n_pairs": sl.extra.get("n_pairs"),
+            }
+            for sl in s.slices
+            if sl.fit is None
+        ]
+    )
+
+
+def rate_line(s: Surface) -> str:
+    r = s.rate_row
+    if r is None:
+        return f"Rate: constant {s.r:.4%} from config (no rates file)."
+    return html.escape(
+        f"Rate: {r['rate_pct']}% {r['instrument']}, auction {r['auction_date']}, published "
+        f"{r['published_at_ist']}, {r['file']} line {r['line']}, sha256 {r['sha256']}."
+    )
 
 
 def render(s: Surface, as_of: datetime) -> str:
@@ -263,6 +300,13 @@ def render(s: Surface, as_of: datetime) -> str:
         "<h2>Mispricing flags</h2><p class='note'>|market IV − SVI IV| above 2 vol points and "
         "above 2 robust σ of that expiry's residuals.</p>",
         _table(mis),
+        "<h2>Expiries not fitted</h2><p class='note'>Shown with counts and reason; no fit, "
+        "no arbitrage checks and no mispricing flags for these (D-24).</p>",
+        _table(unfitted(s), "{:.1f}"),
+        "<h2>Exclusion ledger</h2><p class='note'>Per expiry, OTM rows hit by each reason "
+        "(a row can hit several), rows outside the no-arbitrage price bounds, and rows used. "
+        "Thresholds: volsurface.toml.</p>",
+        _table(s.ledger, "{:.0f}"),
         "<h2>Put-call parity residuals (liquid strikes)</h2><p class='note'>C − P − "
         "e<sup>−rT</sup>(F − K) in basis points of F. Near zero by construction for "
         "parity-forward expiries.</p>",
@@ -271,6 +315,7 @@ def render(s: Surface, as_of: datetime) -> str:
         f"{prov['available_at']} (D-04). Sources:<ul>{files}</ul>Every IV, SVI fit, Greek and "
         "flag links back to a <code>row_id</code> = <code>source_file#line</code> in "
         "<code>data/store/surface/&lt;date&gt;/</code>. Greeks are sticky-strike (D-16). "
+        f"{rate_line(s)} "
         "Decisions: DECISIONS.md.</footer></body></html>",
     ]
     return "".join(parts)

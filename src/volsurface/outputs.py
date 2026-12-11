@@ -32,6 +32,7 @@ def provenance_header(s: Surface) -> dict[str, Any]:
         "available_at": s.available_at.isoformat(),
         "source_files": files,
         "r": s.r,
+        "rate_row": s.rate_row,
     }
 
 
@@ -44,6 +45,8 @@ def slices_record(s: Surface) -> list[dict[str, Any]]:
             "F": sl.F,
             "forward_method": sl.forward_method,
             "status": sl.status,
+            "reason": sl.reason,
+            **sl.extra,
             "k_range": [sl.k_min, sl.k_max],
             **sl.provenance(),
         }
@@ -91,6 +94,7 @@ def summary_record(s: Surface) -> dict[str, Any]:
             k: kinds.count(k) for k in ("butterfly", "calendar", "negative_variance", "lee_wing")
         },
         "n_mispricing": len(s.mispricing),
+        "n_insufficient_data": sum(sl.status != "fitted" for sl in s.slices),
     }
 
 
@@ -101,6 +105,7 @@ def save_surface(s: Surface, store_dir: Path) -> Path:
     s.mispricing.to_csv(d / "mispricing.csv", index=False)
     s.term.to_csv(d / "term_structure.csv", index=False)
     s.parity.to_csv(d / "parity_residuals.csv", index=False)
+    s.ledger.to_csv(d / "exclusion_ledger.csv", index=False)
     meta = {
         **provenance_header(s),
         "slices": slices_record(s),

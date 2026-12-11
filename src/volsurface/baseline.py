@@ -11,7 +11,7 @@ import json
 import math
 import time
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -19,13 +19,7 @@ import numpy as np
 import pandas as pd
 
 from volsurface import config
-from volsurface.ingest import load_asof
-from volsurface.surface import Surface, build_surface, fit_weights
-
-
-def build_cutoff(d: date) -> datetime:
-    """Non-negotiable 1: a build for date t sees only inputs public by t 18:00 IST."""
-    return datetime.combine(d, config.AVAILABLE_AT_TIME, tzinfo=config.IST)
+from volsurface.surface import Surface, fit_weights
 
 
 def _f(x: Any) -> Any:
@@ -48,7 +42,7 @@ def snapshot(s: Surface, runtime_s: float) -> dict[str, Any]:
             "cp_gap_vp": _f(float(gap[sl.expiry][0])) if sl.expiry in gap else None,
             "n_cp": int(gap[sl.expiry][1]) if sl.expiry in gap else 0,
         }
-        e |= {k: v for k, v in getattr(sl, "extra", {}).items()}
+        e |= {"reason": sl.reason, **{k: _f(v) for k, v in sl.extra.items()}}
         if sl.fit is not None:
             g = q[(q["expiry"] == sl.expiry) & q["use_in_fit"]].sort_values("k")
             wt = fit_weights(g, s.r)
@@ -94,7 +88,7 @@ def snapshot(s: Surface, runtime_s: float) -> dict[str, Any]:
         "trade_date": str(s.trade_date.date()),
         "runtime_s": runtime_s,
         "r": s.r,
-        "rate_row": getattr(s, "rate_row", None),
+        "rate_row": s.rate_row,
         "source_files": sorted(set(q["source_file"])),
         "source_sha256": sorted(set(q["source_sha256"])),
         "expiries": expiries,
@@ -103,12 +97,12 @@ def snapshot(s: Surface, runtime_s: float) -> dict[str, Any]:
 
 
 def _one(job: tuple[str, str, dict[str, Any]]) -> dict[str, Any]:
+    from volsurface.cli import build_cutoff, surface_for
+
     root, d_iso, kw = job
     d = date.fromisoformat(d_iso)
     t0 = time.perf_counter()
-    rows = load_asof(Path(root) / config.STORE_DIR, build_cutoff(d))
-    day = rows[rows["trade_date"].dt.date == d]
-    s = build_surface(day, **kw)
+    s = surface_for(Path(root), d, build_cutoff(d), kw.get("st", config.PRE_A))
     return snapshot(s, time.perf_counter() - t0)
 
 
