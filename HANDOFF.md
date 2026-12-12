@@ -1,6 +1,15 @@
 # Handoff — Nifty Volatility Surface Engine
 
-## Run 3 status (2026-12-12): B2 and D done; C next
+## Run 3 status (2026-12-13): B2, D and C done
+
+**Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (fc30549) before any
+outcome was computed. Event study in `src/volsurface/events.py`, separate from the pipeline,
+reading the per-date surfaces only through an as-of loader. 3 leakage tests in
+`tests/test_events.py`; each fails with its guard removed (`data/leak_guard_demo.log`).
+Result on 88 dates: 5 flags = 5 events; verdict **not shown** (too few events; CI includes 0).
+`reports/backtest_C.md` / `.html`, observations `reports/backtest_C_obs.csv`.
+Reproduce: `uv run volsurface run-all --workers 6` then `uv run python scripts/backtest_C.py`.
+
 
 **Phase D (committed)**: 88 trade dates 2026-08-03 .. 2026-12-09 cached (sha256 manifest) and
 built into `baselines/post_D/`; gaps 2026-09-14, 10-02, 10-20 (no file twice, D-37). Every date

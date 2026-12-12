@@ -41,17 +41,26 @@ def robust_sigma(x: pd.Series) -> float:
     return float(1.4826 * (x - x.median()).abs().median())
 
 
+def residuals(
+    q: pd.DataFrame, vol_pts: float = MISPRICE_VOL_PTS, n_sigma: float = MISPRICE_SIGMAS
+) -> pd.DataFrame:
+    """Fitted rows with resid = iv - svi_iv, its expiry's flag threshold, and the flag.
+    The one definition of a mispricing flag (pipeline and Phase C event study)."""
+    fit = q[q["use_in_fit"] & q["svi_iv"].notna()].copy()
+    fit["resid"] = fit["iv"] - fit["svi_iv"]
+    fit["resid_sigma"] = fit.groupby("expiry")["resid"].transform(robust_sigma)
+    fit["threshold"] = np.maximum(vol_pts, n_sigma * fit["resid_sigma"])
+    fit["flag"] = fit["resid"].abs() > fit["threshold"]
+    return fit
+
+
 def mispricing(
     q: pd.DataFrame, vol_pts: float = MISPRICE_VOL_PTS, n_sigma: float = MISPRICE_SIGMAS
 ) -> pd.DataFrame:
     """Rows used in a fit whose |iv - svi_iv| exceeds both vol_pts and n_sigma robust sigmas
     of their expiry's residuals. Each flag keeps full provenance."""
-    fit = q[q["use_in_fit"] & q["svi_iv"].notna()].copy()
-    fit["resid"] = fit["iv"] - fit["svi_iv"]
-    sig = fit.groupby("expiry")["resid"].transform(robust_sigma)
-    fit["resid_sigma"] = sig
-    fit["threshold"] = np.maximum(vol_pts, n_sigma * sig)
-    hit = fit[fit["resid"].abs() > fit["threshold"]].copy()
+    fit = residuals(q, vol_pts, n_sigma)
+    hit = fit[fit["flag"]].copy()
     hit["direction"] = np.where(hit["resid"] > 0, "rich", "cheap")
     cols = [
         *PROVENANCE,

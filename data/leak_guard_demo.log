@@ -19,3 +19,20 @@ E        +  and   {Timestamp('2026-12-08 00:00:00'), Timestamp('2026-12-09 00:00
 E       Failed: DID NOT RAISE SystemExit
 ### restored:
 ..                                                                       [100%]
+
+=== Phase C leak-guard demo 2026-12-13T00:07:16+05:30 ===
+--- guard 1 removed: load_surface_asof row filter available_at <= as_of
+60:    return q.reset_index(drop=True)  # GUARD REMOVED (demo)
+FAILED tests/test_events.py::test_leak_mutating_future_leaves_decisions_identical
+FAILED tests/test_events.py::test_leak_planted_future_file_never_seen - Asser...
+--- guard 2 removed: outcomes reads the whole store instead of only date t+h (trade_date=d)
+141:            p = residual_panel(load_surface_asof(store, available_at_for(d)))
+FAILED tests/test_events.py::test_leak_outcome_reads_only_t_plus_h - Assertio...
+--- guards restored
+PASSED tests/test_events.py::test_leak_mutating_future_leaves_decisions_identical
+PASSED tests/test_events.py::test_leak_planted_future_file_never_seen
+PASSED tests/test_events.py::test_leak_outcome_reads_only_t_plus_h
+PASSED tests/test_events.py::test_end_to_end_reversion_and_controls
+PASSED tests/test_events.py::test_estimator_recovers_known_reversion
+PASSED tests/test_events.py::test_estimator_reports_no_effect_when_none
+PASSED tests/test_events.py::test_wilson_interval
