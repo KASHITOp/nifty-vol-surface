@@ -67,6 +67,7 @@ def violations_record(s: Surface) -> list[dict[str, Any]]:
         {
             "expiry": str(e.date()) if e is not None else None,
             **v.as_dict(),
+            "category": "WING_WARNING" if v.wing_warning else "arbitrage",
             "row_ids": rows.get(e, []) if e is not None else [],
         }
         for e, v in s.violations
@@ -74,7 +75,7 @@ def violations_record(s: Surface) -> list[dict[str, Any]]:
 
 
 def summary_record(s: Surface) -> dict[str, Any]:
-    kinds = [v.kind for _, v in s.violations]
+    kinds = [v.kind for _, v in s.violations if not v.wing_warning]
     rmse = [sl.fit.rmse_sqrtw / math.sqrt(sl.T) for sl in s.fitted() if sl.fit is not None]
     return {
         "trade_date": str(s.trade_date.date()),
@@ -93,9 +94,7 @@ def summary_record(s: Surface) -> dict[str, Any]:
         "arbitrage": {
             k: kinds.count(k) for k in ("butterfly", "calendar", "negative_variance", "lee_wing")
         },
-        "lee_wing_support": {
-            w: sum(v.wing_support == w for _, v in s.violations) for w in ("PINNED", "EXTRAPOLATED")
-        },
+        "wing_warning": sum(v.wing_warning for _, v in s.violations),
         "n_mispricing": len(s.mispricing),
         "n_insufficient_data": sum(sl.status != "fitted" for sl in s.slices),
     }

@@ -31,6 +31,12 @@ class Violation:
     detail: str
     wing_support: str = ""  # lee_wing only: PINNED | EXTRAPOLATED (D-35)
 
+    @property
+    def wing_warning(self) -> bool:
+        """D-41: a Lee flag on an unquoted (EXTRAPOLATED) wing is a model-extrapolation
+        warning, not an arbitrage flag. Kept and reported, never counted as arbitrage."""
+        return self.kind == "lee_wing" and self.wing_support == "EXTRAPOLATED"
+
     def as_dict(self) -> dict[str, float | str]:
         return asdict(self)
 

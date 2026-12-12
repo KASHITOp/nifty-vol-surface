@@ -202,3 +202,15 @@ Per-date surfaces `data/store/surface/<date>/quotes.parquet`, each built from th
 | 2026-12-07 | BhavCopy_NSE_FO_0_0_0_20261207_F_0000.csv.zip | 9c674de47571fc42b412d0f41bb435a1fb7063c2f9e2f7d5d04deeb20ec6ae9c |
 | 2026-12-08 | BhavCopy_NSE_FO_0_0_0_20261208_F_0000.csv.zip | f1c37201b3c73c3dae8b7e934ddfc8bc9b5894b5fe814064c700e980da20954b |
 | 2026-12-09 | BhavCopy_NSE_FO_0_0_0_20261209_F_0000.csv.zip | 3203f6bb4abe64073d1ce01f2575bb5f46f21946adb0fb57517a82a503e169e0 |
+
+
+## Addendum (2026-12-13, after B3). Original results and verdict above are unchanged
+
+**Fitter setting C ran on:** commit `80adc10` with the B2 vertex bound (D-34: SVI vertex m inside the quoted k-range, `m_margin_spans = 0`). B3 reverts that bound to ±1 span (D-40) because it acted as a Lee repair on the raw fit.
+
+**Do the events change under B3?** Yes, partly. With the B3 surfaces (`data/store/surface/` rebuilt), the flag rule gives 6 raw flags and 5 deduped events (C: 5 and 5).
+- Three events are the same contract and date: 2026-10-27 20400PE (2026-11-09 expiry), 2026-11-30 30000CE (2026-12-29), 2026-12-01 28700CE (2026-12-15). r_t moves by at most 0.13 vol pts.
+- Only in C: 2026-12-04 23000PE (2026-12-22) and 2026-12-07 28700CE (2026-12-22).
+- Only under B3: 2026-12-02 23000PE (2026-12-15) and 2026-12-07 23000PE (2026-12-22).
+
+Comparison file: `data/C_addendum_events.csv`. The C outcome analysis was not rerun on the B3 surfaces. The event count is the same and still far below the pre-registered minimum of 10, so the "not shown" verdict could not change either way.

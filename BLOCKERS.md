@@ -18,7 +18,11 @@ data or add rates from memory. Needed from you: approve a source (e.g. RBI weekl
 results) and supply rows with their real publication datetimes; run `volsurface ingest` to
 refresh the manifest sha256.
 
-## B-02 (open, changed by B2): B4 "identical flag sets" fails
+## B-02 (CLOSED 2026-12-13 by B3)
+
+Resolution: the D-34 vertex bound was reverted (D-40), and Lee flags on unquoted wings are WING_WARNINGs, not arbitrage (D-41). B4 vs post_A passes: max |dIV| 0.0256 vol pts, RMSE +0.0004 at most, arbitrage flag sets identical (9 = 9). The 3 extra Lee flags from the Phase B fitter are WING_WARNINGs (27 vs 24). `reports/equivalence_B3.md`.
+
+History:
 
 **Update after B2 (D-34 vertex bound):** the bound binds on 195 of 243 fitted expiries. All 24 post_A Lee flags were EXTRAPOLATED and all disappear; flags 33 -> 9; 138 expiries fail the IV/RMSE equivalence (max |dIV| 1.49 vol pts, RMSE +0.06 max). Flag sets cannot match post_A. Decision needed: keep the bound (Lee flags only from pinned wings), or relax it. Details: reports/flag_diff_B2.md.
 

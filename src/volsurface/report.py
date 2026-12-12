@@ -114,8 +114,7 @@ def smiles_fig(s: Surface) -> go.Figure:
         assert sl.fit is not None
         r, c = i // cols + 1, i % cols + 1
         q = s.quotes[(s.quotes["expiry"] == sl.expiry) & s.quotes["otm"] & s.quotes["iv"].notna()]
-        span = sl.k_max - sl.k_min
-        kk = np.linspace(sl.k_min - 0.25 * span, sl.k_max + 0.25 * span, 200)
+        kk = np.linspace(sl.k_min, sl.k_max, 200)  # display clip to quoted range (B3)
         show = i == 0
         for name, sub, color in (
             ("excluded", q[~q["use_in_fit"]], "#bbb"),
@@ -212,11 +211,6 @@ def unfitted(s: Surface) -> pd.DataFrame:
     )
 
 
-def lee_counts(s: Surface) -> str:
-    w = [v.wing_support for _, v in s.violations if v.kind == "lee_wing"]
-    return f"{w.count('PINNED')} PINNED, {w.count('EXTRAPOLATED')} EXTRAPOLATED"
-
-
 def rate_line(s: Surface) -> str:
     r = s.rate_row
     if r is None:
@@ -301,10 +295,14 @@ def render(s: Surface, as_of: datetime) -> str:
         "<h2>Arbitrage flags</h2><p class='note'>Butterfly: Durrleman g(k) &lt; 0 on the "
         "slice's data range ±25%. Calendar: total variance falls between consecutive expiries "
         "on their common data range. Flags only; nothing is repaired. Size = most negative g, "
-        "or total-variance shortfall, or wing-slope excess. Lee flags carry wing_support: "
-        "PINNED when that side has ≥ 3 fitted quotes beyond the SVI vertex, else EXTRAPOLATED "
-        f"(the slope is not observed in the data). Lee flags: {lee_counts(s)}.</p>",
-        _table(viol, "{:.6g}"),
+        "or total-variance shortfall, or wing-slope excess. Lee flags are arbitrage flags only "
+        "when PINNED (≥ 3 fitted quotes beyond the SVI vertex on that side).</p>",
+        _table(viol[viol["category"] == "arbitrage"] if not viol.empty else viol, "{:.6g}"),
+        "<h2>WING_WARNING (model extrapolation, no quotes)</h2><p class='note'>Lee wing-slope "
+        "excess on a wing with fewer than 3 fitted quotes beyond the SVI vertex: the slope is "
+        "a model extrapolation, not observed in the data. Not counted as arbitrage (D-41); "
+        "nothing is deleted.</p>",
+        _table(viol[viol["category"] == "WING_WARNING"] if not viol.empty else viol, "{:.6g}"),
         "<h2>Mispricing flags</h2><p class='note'>|market IV − SVI IV| above 2 vol points and "
         "above 2 robust σ of that expiry's residuals.</p>",
         _table(mis),
@@ -324,6 +322,8 @@ def render(s: Surface, as_of: datetime) -> str:
         "flag links back to a <code>row_id</code> = <code>source_file#line</code> in "
         "<code>data/store/surface/&lt;date&gt;/</code>. Greeks are sticky-strike (D-16). "
         f"{rate_line(s)} "
+        "Plots draw the surface and each smile only over that expiry's quoted log-strike "
+        "range (display clip, D-42); data, fits and flags are unchanged. "
         "Decisions: DECISIONS.md.</footer></body></html>",
     ]
     return "".join(parts)

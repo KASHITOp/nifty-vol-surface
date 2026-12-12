@@ -1,5 +1,14 @@
 # Handoff — Nifty Volatility Surface Engine
 
+## Run 4 status (2026-12-13)
+
+**B3 (committed)**: D-34 vertex bound reverted to ±1 span (D-40). Lee flags on unquoted wings
+are WING_WARNINGs, not arbitrage (D-41); smiles are clipped to the quoted range for display (D-42).
+B4 vs post_A passes (`reports/equivalence_B3.md`) and B-02 is closed. `baselines/post_B3/` = all
+88 dates: arbitrage flags 28 (butterfly 19, calendar 3, mispricing 6), WING_WARNING 43.
+Runtimes in post_B3/runtime.csv were measured while the machine was loaded (median 15 s); a
+solo warm build takes 3.4 s. A dated addendum in backtest_C.md records the C events under B3.
+
 ## Run 3 status (2026-12-13): B2, D and C done
 
 **Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (fc30549) before any

@@ -150,7 +150,7 @@ def fit_svi(
     w: Arr,
     weights: Arr | None = None,
     sigma_min: float = 1e-4,
-    m_margin: float = 0.0,
+    m_margin: float = 1.0,
     n_grid_m: int = 41,
     n_grid_s: int = 30,
     n_refine: int = 5,
@@ -161,7 +161,7 @@ def fit_svi(
     (m, sigma) search is a fixed grid plus a batched zoom refine from the best grid points.
     Same objective as before: sum of normalised vega weights x (w_model - w)^2. Same feasible
     set as before: b in [0, B_MAX], |rho| <= RHO_MAX, min_w >= 0, m within the quoted k-range
-    (+- m_margin spans; shipped 0, D-34), sigma in [sigma_min, 5]. Zeliade's extra
+    (+- m_margin spans; shipped 1, D-40), sigma in [sigma_min, 5]. Zeliade's extra
     c <= 4 sigma, |d| <= 4 sigma - c are Lee-type wing constraints and are deliberately NOT
     imposed (flags only). Deterministic: no random starts, no warm start from another date."""
     k = np.asarray(k, dtype=float)

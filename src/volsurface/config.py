@@ -58,7 +58,7 @@ class Settings:
     min_per_side: int = 5
     sigma_min_frac: float = 0.5
     rho_max: float = 0.999
-    m_margin_spans: float = 0.0
+    m_margin_spans: float = 1.0
     vol_pts: float = 0.02
     n_sigma: float = 2.0
     rates_path: str = "data/rates/rates.csv"

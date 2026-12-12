@@ -15,7 +15,7 @@ min_pairs = 3            # D-23: fewer liquid pairs -> listed future (monthly) o
 min_per_side = 5         # D-24: post-filter strikes required on EACH side of F
 sigma_min_frac = 0.5     # D-24: sigma >= frac * median log-strike spacing of the expiry
 rho_max = 0.999          # identifiability: |rho| <= 1 - 1e-3
-m_margin_spans = 0.0     # D-34 identifiability: SVI vertex m inside the quoted k-range
+m_margin_spans = 1.0     # D-40: m within quoted k-range +- 1 span (D-34 reverted)
 
 [mispricing]
 vol_pts = 0.02           # D-12

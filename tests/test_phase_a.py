@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+from dataclasses import replace
 from datetime import date, datetime
 from pathlib import Path
 
@@ -259,5 +260,15 @@ def test_svi_vertex_stays_in_quoted_range() -> None:
 
     k = np.linspace(-0.1, 0.05, 25)
     far = SVIParams(a=0.0005, b=0.05, rho=0.9, m=0.2, sigma=0.02)  # true vertex beyond the data
-    fit = fit_svi(k, far.w(k))
+    fit = fit_svi(k, far.w(k), m_margin=0.0)  # the optional bound still works when asked
     assert k.min() <= fit.params.m <= k.max()
+
+
+def test_extrapolated_lee_is_wing_warning_not_arbitrage() -> None:
+    from volsurface.arbitrage import Violation
+
+    v = Violation("lee_wing", math.nan, math.nan, math.nan, -0.5, "x right wing slope 2.5 > 2")
+    assert not v.wing_warning  # unlabelled
+    assert replace(v, wing_support="EXTRAPOLATED").wing_warning
+    assert not replace(v, wing_support="PINNED").wing_warning
+    assert not replace(v, kind="butterfly", wing_support="EXTRAPOLATED").wing_warning
