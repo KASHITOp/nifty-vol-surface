@@ -1,6 +1,13 @@
 # Handoff — Nifty Volatility Surface Engine
 
-## Run 3 status (2026-12-12): B2 done; D and C next
+## Run 3 status (2026-12-12): B2 and D done; C next
+
+**Phase D (committed)**: 88 trade dates 2026-08-03 .. 2026-12-09 cached (sha256 manifest) and
+built into `baselines/post_D/`; gaps 2026-09-14, 10-02, 10-20 (no file twice, D-37). Every date
+< 10 s (median 5.8 s, max 8.9 s with 6 workers). Totals: butterfly 21, calendar 3, Lee 0,
+mispricing 5, INSUFFICIENT_DATA 875 expiry-days, CP_GAP median 0.159 vol pts.
+`reports/phase_D.md`. Fetch: `uv run python scripts/fetch_D.py`.
+
 
 **B2 (committed)**: SVI vertex bound m in the quoted k-range (D-34), Lee flags labelled
 PINNED/EXTRAPOLATED (D-35). All 24 post_A Lee flags were EXTRAPOLATED and vanish under the
