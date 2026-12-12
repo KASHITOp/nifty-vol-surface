@@ -1,0 +1,20 @@
+# E1: SSVI repaired surface, side by side (REPAIRED — not market data)
+
+Per date, one Gatheral–Jacquier SSVI surface (power-law φ, GJ sufficient no-butterfly and no-calendar conditions built into the parametrisation) is fitted to the raw SVI IV on the quoted strikes of the raw pipeline's fitted expiries. The raw fit, its flags and every raw report number are unchanged (tested byte-identical with E1 on and off). Repair cost = repaired − raw SVI IV on quoted strikes, vol pts.
+
+## Dense-grid verification
+
+88 dates, 690 expiry-slices. Per slice, Durrleman g(k) ≥ 0 and w > 0, and w(k, T) non-decreasing between consecutive expiries, checked on k ∈ [−1.5, 1.5] (3001 points) with the raw pipeline's own check functions: **0 failures**.
+
+## Repair cost
+
+| slices | median RMSE vp | p90 RMSE vp | worst RMSE vp | median max|Δ| vp | worst max|Δ| vp | θ inversions pooled (isotonic) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 690 | 0.791 | 1.491 | 2.591 | 2.057 | 6.030 | 0 |
+
+
+**Reading the cost.** It is an upper bound on the price of being arbitrage-free, not that price itself. A single SSVI has one ρ, η, γ for all expiries on a date, so part of the cost is the model's rigidity: a skew that changes with maturity cannot be matched. The largest moves sit in the deep left wing of long-dated expiries and on 1-day expiries (T ≈ 0.003), where one shared skew fits worst. No raw θ was out of order on any date, so the isotonic step never changed anything here.
+
+
+### Where the repair moved most (top 15 slices by max |Δ|)
+

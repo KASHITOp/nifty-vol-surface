@@ -30,3 +30,6 @@ a1_liquidity = true
 a2_pit_rate = true
 a3_parity_all = true
 a4_degenerate_guard = true
+
+[layers]
+e1_repair = true   # E1: SSVI repaired surface written next to the raw one (D-44)

@@ -13,8 +13,9 @@ from typing import Any
 from volsurface import config
 from volsurface.fetch import fetch_recent
 from volsurface.ingest import ingest, load_asof
-from volsurface.outputs import save_surface, summary_record, update_summary
+from volsurface.outputs import provenance_header, save_surface, summary_record, update_summary
 from volsurface.rates import load_rate, write_manifest
+from volsurface.repair import repair_page, repair_surface, save_repaired
 from volsurface.report import write_report
 from volsurface.surface import Surface, build_surface
 
@@ -43,9 +44,35 @@ def surface_for(root: Path, d: date, as_of: datetime, st: config.Settings) -> Su
     return build_surface(day, config.RISK_FREE_RATE, st)
 
 
+def repair_layer(s: Surface, root: Path, st: config.Settings) -> list[str]:
+    """E1: write the SSVI repaired layer next to the raw outputs (never touches them).
+    Returns dense-grid check failures (a bug if any)."""
+    if not st.e1_repair:
+        return []
+    rep = repair_surface(s)
+    if rep is None:
+        return []
+    hdr = provenance_header(s)
+    save_repaired(s, rep, root / config.STORE_DIR, hdr)
+    files = "; ".join(
+        f"{f['source_file']} (sha256 {f['source_sha256']})" for f in hdr["source_files"]
+    )
+    rate = hdr["rate_row"] or {"r": hdr["r"]}
+    repair_page(
+        s,
+        rep,
+        root / config.REPORT_DIR,
+        f"<b>Provenance.</b> Trade date {hdr['trade_date']}, available at {hdr['available_at']}. "
+        f"Sources: {files}. Rate: {rate}. Raw fit: the main report for this date.",
+    )
+    return rep.failures
+
+
 def build(root: Path, d: date, as_of: datetime, st: config.Settings | None = None) -> Surface:
-    s = surface_for(root, d, as_of, st or config.load_settings(root / "volsurface.toml"))
+    st = st or config.load_settings(root / "volsurface.toml")
+    s = surface_for(root, d, as_of, st)
     save_surface(s, root / config.STORE_DIR)
+    repair_layer(s, root, st)
     update_summary(root / config.REPORT_DIR / "summary.json", {str(d): summary_record(s)})
     return s
 
@@ -53,11 +80,12 @@ def build(root: Path, d: date, as_of: datetime, st: config.Settings | None = Non
 def _build_report(job: tuple[str, str]) -> tuple[str, dict[str, Any], str]:
     """run-all worker (B3): one trade date, its own output files; summary goes to the parent."""
     root, d_iso = Path(job[0]), date.fromisoformat(job[1])
-    s = surface_for(
-        root, d_iso, build_cutoff(d_iso), config.load_settings(root / "volsurface.toml")
-    )
+    st = config.load_settings(root / "volsurface.toml")
+    s = surface_for(root, d_iso, build_cutoff(d_iso), st)
     save_surface(s, root / config.STORE_DIR)
     page = write_report(s, build_cutoff(d_iso), root / config.REPORT_DIR)
+    if fails := repair_layer(s, root, st):
+        print(f"E1 CHECK FAILURE {d_iso}: {fails}", flush=True)
     return job[1], summary_record(s), str(page)
 
 

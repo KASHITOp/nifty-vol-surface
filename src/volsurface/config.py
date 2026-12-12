@@ -66,6 +66,7 @@ class Settings:
     a2_pit_rate: bool = True
     a3_parity_all: bool = True
     a4_degenerate_guard: bool = True
+    e1_repair: bool = True  # E1: SSVI repaired layer, side by side; raw outputs untouched
 
 
 PRE_A = Settings(

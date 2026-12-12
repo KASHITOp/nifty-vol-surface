@@ -17,6 +17,15 @@ a third of a residual is gone by the next close). H2 is supported in 2 of 5 bins
 but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual_noise_C2.md` /
 `.html`. Reproduce: `uv run python scripts/noise_C2.py` (on the B3 surfaces).
 
+**E1 (committed)**: SSVI repaired surface written side by side (D-44, D-45). The raw fit,
+flags and outputs are byte-identical with E1 on and off (tested). All 88 dates pass the dense-grid
+butterfly and calendar checks with 0 failures. Repair cost: median RMSE 0.79 vol pts, worst 2.59;
+worst max |Δ| 6.03 (deep left wing of a long-dated expiry). Much of that is SSVI's rigidity.
+`reports/repair_E1.md`, `reports/repair_E1_cost.csv`, `reports/<date>_repaired.html`.
+Reproduce: `uv run volsurface run-all --workers 6` then `uv run python scripts/repair_E1.py`.
+
+**Open blockers**: B-01 (rates rows; needs you), B-03 (timing, minor).
+
 ## Run 3 status (2026-12-13): B2, D and C done
 
 **Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (fc30549) before any
