@@ -9,6 +9,14 @@ B4 vs post_A passes (`reports/equivalence_B3.md`) and B-02 is closed. `baselines
 Runtimes in post_B3/runtime.csv were measured while the machine was loaded (median 15 s); a
 solo warm build takes 3.4 s. A dated addendum in backtest_C.md records the C events under B3.
 
+**C2 (committed)**: residual noise study, a data-quality measurement and not a trading claim.
+The pre-registration (`reports/C2_prereg.md`, 2d29b06) was committed before any outcome.
+`src/volsurface/noise.py` reuses the C loader and guard; its leak test fails without the guard
+(`data/leak_guard_demo.log`). Results: H1 is supported in 3 of 5 |r| bins (about a quarter to
+a third of a residual is gone by the next close). H2 is supported in 2 of 5 bins by the rule,
+but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual_noise_C2.md` /
+`.html`. Reproduce: `uv run python scripts/noise_C2.py` (on the B3 surfaces).
+
 ## Run 3 status (2026-12-13): B2, D and C done
 
 **Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (fc30549) before any

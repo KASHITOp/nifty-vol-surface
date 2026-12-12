@@ -36,3 +36,10 @@ PASSED tests/test_events.py::test_end_to_end_reversion_and_controls
 PASSED tests/test_events.py::test_estimator_recovers_known_reversion
 PASSED tests/test_events.py::test_estimator_reports_no_effect_when_none
 PASSED tests/test_events.py::test_wilson_interval
+
+=== C2 leak-guard demo 2026-12-13T03:32:03+05:30 ===
+--- guard removed: load_surface_asof row filter available_at <= as_of
+1
+FAILED tests/test_noise.py::test_leak_mutating_future_leaves_r_and_bins_identical
+--- guard restored
+PASSED tests/test_noise.py::test_leak_mutating_future_leaves_r_and_bins_identical

@@ -221,13 +221,16 @@ def summarize(obs: pd.DataFrame, group: str, h: int) -> dict[str, float | int | 
     return row
 
 
-def difference(obs: pd.DataFrame, control: str, h: int) -> dict[str, float | int | str]:
-    """Event - control mean R_h, CI from one date bootstrap over the union of dates."""
-    ok = obs[(obs[f"st_h{h}"] == "ok") & obs["group"].isin(["event", control])]
-    e, c = ok[ok["group"] == "event"], ok[ok["group"] == control]
-    point = float(e[f"R_h{h}"].mean() - c[f"R_h{h}"].mean()) if len(e) and len(c) else math.nan
+def difference(
+    obs: pd.DataFrame, control: str, h: int, treated: str = "event", col: str = "R"
+) -> dict[str, float | int | str]:
+    """treated - control mean of {col}_h{h}, CI from one date bootstrap over the union of dates."""
+    v = f"{col}_h{h}"
+    ok = obs[(obs[f"st_h{h}"] == "ok") & obs["group"].isin([treated, control])]
+    e, c = ok[ok["group"] == treated], ok[ok["group"] == control]
+    point = float(e[v].mean() - c[v].mean()) if len(e) and len(c) else math.nan
     dates = ok["trade_date"].unique()
-    ev, cv = _by_date(e, f"R_h{h}", dates), _by_date(c, f"R_h{h}", dates)
+    ev, cv = _by_date(e, v, dates), _by_date(c, v, dates)
     diffs, dropped = [], 0
     for d in _draws(len(dates)) if len(ok) else []:
         se, sc = np.concatenate([ev[i] for i in d]), np.concatenate([cv[i] for i in d])
