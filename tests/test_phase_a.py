@@ -240,3 +240,24 @@ def test_planted_future_rate_never_leaks(raw_dir: Path, tmp_path: Path) -> None:
         ja, jc = json.loads(a), json.loads(c)
         assert ja["rate_row"].pop("sha256") != jc["rate_row"].pop("sha256")  # file did change
         assert ja == jc
+
+
+def test_lee_wing_support_label() -> None:
+    from volsurface.arbitrage import Violation
+    from volsurface.surface import with_wing_support
+
+    v = Violation("lee_wing", math.nan, math.nan, math.nan, -0.5, "x right wing slope 2.5 > 2")
+    k = np.array([-0.1, -0.05, 0.0, 0.02, 0.04, 0.06])
+    assert with_wing_support(v, 0.01, k).wing_support == "PINNED"  # 3 quotes above m
+    assert with_wing_support(v, 0.03, k).wing_support == "EXTRAPOLATED"  # 2 above m
+    left = Violation("lee_wing", math.nan, math.nan, math.nan, -0.5, "x left wing slope 3 > 2")
+    assert with_wing_support(left, -0.04, k).wing_support == "EXTRAPOLATED"  # 1 below m
+
+
+def test_svi_vertex_stays_in_quoted_range() -> None:
+    from volsurface.svi import fit_svi
+
+    k = np.linspace(-0.1, 0.05, 25)
+    far = SVIParams(a=0.0005, b=0.05, rho=0.9, m=0.2, sigma=0.02)  # true vertex beyond the data
+    fit = fit_svi(k, far.w(k))
+    assert k.min() <= fit.params.m <= k.max()

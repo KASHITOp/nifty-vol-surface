@@ -29,6 +29,7 @@ class Violation:
     k_worst: float
     size: float  # most negative g, or largest w shortfall (total variance), or slope excess
     detail: str
+    wing_support: str = ""  # lee_wing only: PINNED | EXTRAPOLATED (D-35)
 
     def as_dict(self) -> dict[str, float | str]:
         return asdict(self)

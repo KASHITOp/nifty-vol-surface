@@ -68,6 +68,7 @@ def snapshot(s: Surface, runtime_s: float) -> dict[str, Any]:
             "metric": _f(v.size),
             "k_worst": _f(v.k_worst),
             "detail": v.detail,
+            "wing_support": v.wing_support,
         }
         for exp, v in s.violations
     ]
@@ -81,6 +82,7 @@ def snapshot(s: Surface, runtime_s: float) -> dict[str, Any]:
             "metric": float(r["resid"]),
             "k_worst": None,
             "detail": str(r["row_id"]),
+            "wing_support": "",
         }
         for r in mis
     ]
@@ -153,7 +155,17 @@ def write(snaps: list[dict[str, Any]], out_dir: Path) -> None:
         for sn in snaps:
             for e in sn["expiries"]:
                 w.writerow({"trade_date": sn["trade_date"], **e, **e.get("svi", {})})
-    fcols = ["trade_date", "type", "expiry", "strike", "option_type", "metric", "k_worst", "detail"]
+    fcols = [
+        "trade_date",
+        "type",
+        "expiry",
+        "strike",
+        "option_type",
+        "metric",
+        "k_worst",
+        "detail",
+        "wing_support",
+    ]
     with open(out_dir / "flags.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fcols)
         w.writeheader()

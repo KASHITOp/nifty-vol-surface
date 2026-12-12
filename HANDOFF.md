@@ -1,5 +1,13 @@
 # Handoff — Nifty Volatility Surface Engine
 
+## Run 3 status (2026-12-12): B2 done; D and C next
+
+**B2 (committed)**: SVI vertex bound m in the quoted k-range (D-34), Lee flags labelled
+PINNED/EXTRAPOLATED (D-35). All 24 post_A Lee flags were EXTRAPOLATED and vanish under the
+bound; the bound binds on 195/243 expiries and moves fits (max |dIV| 1.49 vol pts), so B4
+equivalence vs post_A fails and B-02 stays open for your decision. `reports/flag_diff_B2.md`,
+`baselines/post_B2/`.
+
 ## Run 2 status (2026-12-12): Phase A and Phase B done
 
 **Phase A (committed "Phase A")**: settings in `volsurface.toml`; A1 OI filter (min_oi 2210,

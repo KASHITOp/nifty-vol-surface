@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import itertools
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -193,7 +193,13 @@ def fit_slice(
     elif len(g) < MIN_POINTS:
         sl.reason = f"{len(g)} points < {MIN_POINTS}"
         return sl
-    fit = fit_svi(g["k"].to_numpy(), g["w"].to_numpy(), fit_weights(g, r), sigma_min=sigma_min)
+    fit = fit_svi(
+        g["k"].to_numpy(),
+        g["w"].to_numpy(),
+        fit_weights(g, r),
+        sigma_min=sigma_min,
+        m_margin=st.m_margin_spans,
+    )
     sl.fit, sl.status, sl.reason = fit, "fitted", ""
     sl.k_min, sl.k_max = float(g["k"].min()), float(g["k"].max())
     on = q["expiry"] == exp
@@ -222,6 +228,18 @@ def term_structure(surf: Surface) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+WING_SUPPORT_MIN = 3  # D-35
+
+
+def with_wing_support(v: Violation, m: float, k_quoted: np.ndarray) -> Violation:
+    """D-35: a Lee flag is PINNED when its side has >= 3 fitted quotes beyond the vertex
+    (k > m for the right wing, k < m for the left), else EXTRAPOLATED. Labels only."""
+    if v.kind != "lee_wing":
+        return v
+    n = int((k_quoted > m).sum() if " right " in v.detail else (k_quoted < m).sum())
+    return replace(v, wing_support="PINNED" if n >= WING_SUPPORT_MIN else "EXTRAPOLATED")
+
+
 def check_arbitrage(surf: Surface) -> None:
     """D-14: butterfly on each slice's data range +-25%; calendar between consecutive fitted
     expiries on the overlap of their data ranges (where both fits are supported by quotes)."""
@@ -230,8 +248,10 @@ def check_arbitrage(surf: Surface) -> None:
         assert s.fit is not None
         span = s.k_max - s.k_min
         k = check_grid(s.k_min - BUTTERFLY_MARGIN * span, s.k_max + BUTTERFLY_MARGIN * span)
+        kq = surf.quotes.loc[(surf.quotes["expiry"] == s.expiry) & surf.quotes["use_in_fit"], "k"]
         surf.violations += [
-            (s.expiry, v) for v in butterfly_violations(s.fit.params, k, str(s.expiry.date()))
+            (s.expiry, with_wing_support(v, s.fit.params.m, kq.to_numpy()))
+            for v in butterfly_violations(s.fit.params, k, str(s.expiry.date()))
         ]
     for near, far in itertools.pairwise(fitted):
         assert near.fit is not None and far.fit is not None

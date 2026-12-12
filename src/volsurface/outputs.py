@@ -93,6 +93,9 @@ def summary_record(s: Surface) -> dict[str, Any]:
         "arbitrage": {
             k: kinds.count(k) for k in ("butterfly", "calendar", "negative_variance", "lee_wing")
         },
+        "lee_wing_support": {
+            w: sum(v.wing_support == w for _, v in s.violations) for w in ("PINNED", "EXTRAPOLATED")
+        },
         "n_mispricing": len(s.mispricing),
         "n_insufficient_data": sum(sl.status != "fitted" for sl in s.slices),
     }

@@ -212,6 +212,11 @@ def unfitted(s: Surface) -> pd.DataFrame:
     )
 
 
+def lee_counts(s: Surface) -> str:
+    w = [v.wing_support for _, v in s.violations if v.kind == "lee_wing"]
+    return f"{w.count('PINNED')} PINNED, {w.count('EXTRAPOLATED')} EXTRAPOLATED"
+
+
 def rate_line(s: Surface) -> str:
     r = s.rate_row
     if r is None:
@@ -296,7 +301,9 @@ def render(s: Surface, as_of: datetime) -> str:
         "<h2>Arbitrage flags</h2><p class='note'>Butterfly: Durrleman g(k) &lt; 0 on the "
         "slice's data range ±25%. Calendar: total variance falls between consecutive expiries "
         "on their common data range. Flags only; nothing is repaired. Size = most negative g, "
-        "or total-variance shortfall, or wing-slope excess.</p>",
+        "or total-variance shortfall, or wing-slope excess. Lee flags carry wing_support: "
+        "PINNED when that side has ≥ 3 fitted quotes beyond the SVI vertex, else EXTRAPOLATED "
+        f"(the slope is not observed in the data). Lee flags: {lee_counts(s)}.</p>",
         _table(viol, "{:.6g}"),
         "<h2>Mispricing flags</h2><p class='note'>|market IV − SVI IV| above 2 vol points and "
         "above 2 robust σ of that expiry's residuals.</p>",

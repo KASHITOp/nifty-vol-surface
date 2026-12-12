@@ -150,6 +150,7 @@ def fit_svi(
     w: Arr,
     weights: Arr | None = None,
     sigma_min: float = 1e-4,
+    m_margin: float = 0.0,
     n_grid_m: int = 41,
     n_grid_s: int = 30,
     n_refine: int = 5,
@@ -159,10 +160,10 @@ def fit_svi(
     a constrained LINEAR least-squares problem in (a, c, d), solved exactly (_inner). The outer
     (m, sigma) search is a fixed grid plus a batched zoom refine from the best grid points.
     Same objective as before: sum of normalised vega weights x (w_model - w)^2. Same feasible
-    set as before: b in [0, B_MAX], |rho| <= RHO_MAX, min_w >= 0, m within the data range +- one
-    span, sigma in [sigma_min, 5]. Zeliade's extra c <= 4 sigma, |d| <= 4 sigma - c are Lee-type
-    wing constraints and are deliberately NOT imposed (flags only). Deterministic: no random
-    starts, no warm start from another date."""
+    set as before: b in [0, B_MAX], |rho| <= RHO_MAX, min_w >= 0, m within the quoted k-range
+    (+- m_margin spans; shipped 0, D-34), sigma in [sigma_min, 5]. Zeliade's extra
+    c <= 4 sigma, |d| <= 4 sigma - c are Lee-type wing constraints and are deliberately NOT
+    imposed (flags only). Deterministic: no random starts, no warm start from another date."""
     k = np.asarray(k, dtype=float)
     w = np.asarray(w, dtype=float)
     if len(k) < 5:
@@ -172,7 +173,7 @@ def fit_svi(
     sw = np.sqrt(wt)
     kmin, kmax = float(k.min()), float(k.max())
     span = max(kmax - kmin, 1e-3)
-    m_lo, m_hi = kmin - span, kmax + span
+    m_lo, m_hi = kmin - m_margin * span, kmax + m_margin * span  # D-34: 0 = quoted range
     ls_lo, ls_hi = math.log(sigma_min), math.log(S_MAX)
 
     mg, lg = np.meshgrid(np.linspace(m_lo, m_hi, n_grid_m), np.linspace(ls_lo, ls_hi, n_grid_s))
