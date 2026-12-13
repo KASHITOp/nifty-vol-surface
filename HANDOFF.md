@@ -17,6 +17,12 @@ a third of a residual is gone by the next close). H2 is supported in 2 of 5 bins
 but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual_noise_C2.md` /
 `.html`. Reproduce: `uv run python scripts/noise_C2.py` (on the B3 surfaces).
 
+## Run 5 status: E2, The Daily Smile frontend
+
+**E2-0 (committed)**: `DESIGN.md` (palette with checked contrast, type, grid, charts, numbers,
+receipts, headline rules) and the headline engine `src/volsurface/web/headline.py` with
+`tests/test_headline.py` (D-47, D-48). Fonts in `src/volsurface/web/static/fonts/` (OFL).
+
 **E1 (committed)**: SSVI repaired surface written side by side (D-44, D-45). The raw fit,
 flags and outputs are byte-identical with E1 on and off (tested). All 88 dates pass the dense-grid
 butterfly and calendar checks with 0 failures. Repair cost: median RMSE 0.79 vol pts, worst 2.59;

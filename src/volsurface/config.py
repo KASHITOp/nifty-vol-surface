@@ -67,6 +67,14 @@ class Settings:
     a3_parity_all: bool = True
     a4_degenerate_guard: bool = True
     e1_repair: bool = True  # E1: SSVI repaired layer, side by side; raw outputs untouched
+    # E2 headline engine thresholds, vol points / counts (DESIGN.md section 7, D-48)
+    hl_big_move: float = 1.0
+    hl_move: float = 0.4
+    hl_skew_move: float = 0.3
+    hl_slope_move: float = 0.3
+    hl_steady: float = 0.1
+    hl_busy_blotter: int = 3
+    hl_wing_crowd: int = 3
 
 
 PRE_A = Settings(

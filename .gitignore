@@ -11,3 +11,5 @@ reports/*
 !reports/perf_B.md
 !tests/fixtures/**
 .serena/
+site/
+.taste-skill/

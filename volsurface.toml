@@ -33,3 +33,13 @@ a4_degenerate_guard = true
 
 [layers]
 e1_repair = true   # E1: SSVI repaired surface written next to the raw one (D-44)
+
+[headline]
+# E2 headline engine (DESIGN.md section 7, D-48): vol points, then counts. Describes, never predicts.
+hl_big_move = 1.0       # |d ATM30| for "Vol Jumps / Sheds"
+hl_move = 0.4           # |d ATM30| for "Vol Edges Up / Eases"
+hl_skew_move = 0.3      # |d RR30| for "Puts Pay Up / Calls Catch Up"
+hl_slope_move = 0.3     # |d (ATM90 - ATM30)| for "Flattens / Steepens"
+hl_steady = 0.1         # |d ATM30| and |d RR30| below this: "Unchanged to Two Decimals"
+hl_busy_blotter = 3     # arbitrage flags for "Busy Night at the Blotter"
+hl_wing_crowd = 3       # wing warnings for "Wings Extrapolated"
