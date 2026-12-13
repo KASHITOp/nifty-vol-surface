@@ -47,8 +47,12 @@ class Metrics:
 def metrics(ts: pd.DataFrame, n_arb: int, n_wing: int, n_mis: int) -> Metrics:
     """From term_structure.csv (atm_iv, rr25 as decimals) and the date's flag counts."""
     return Metrics(
-        _at(ts, T30, "atm_iv", True), _at(ts, T30, "rr25", False), _at(ts, T90, "atm_iv", True),
-        n_arb, n_wing, n_mis,
+        _at(ts, T30, "atm_iv", True),
+        _at(ts, T30, "rr25", False),
+        _at(ts, T90, "atm_iv", True),
+        n_arb,
+        n_wing,
+        n_mis,
     )
 
 
@@ -85,8 +89,10 @@ def _le(x: float | None, y: float) -> bool:
 
 def _steady(c: Ctx) -> bool:
     return (
-        c.d_atm is not None and c.d_rr is not None
-        and abs(c.d_atm) < c.st.hl_steady and abs(c.d_rr) < c.st.hl_steady
+        c.d_atm is not None
+        and c.d_rr is not None
+        and abs(c.d_atm) < c.st.hl_steady
+        and abs(c.d_rr) < c.st.hl_steady
     )
 
 
@@ -97,54 +103,73 @@ def _flips(c: Ctx) -> bool:
 
 # (id, rule, headline). First match wins; {d_atm} / {d_atm_abs} are filled with receipts.
 RULES: list[tuple[str, Callable[[Ctx], bool], str]] = [
-    ("FIRST_EDITION", lambda c: c.prev is None,
-     "First Edition: The Smile Sits for Its Portrait"),
-    ("THIN_PAPER", lambda c: c.cur.atm30 is None,
-     "Thin Paper: Too Few Expiries to Read the Month"),
-    ("VOL_JUMPS", lambda c: _ge(c.d_atm, c.st.hl_big_move),
-     "Vol Jumps {d_atm} Points in a Session"),
-    ("VOL_SHEDS", lambda c: _le(c.d_atm, -c.st.hl_big_move),
-     "Vol Sheds {d_atm_abs} Points in a Session"),
-    ("CURVE_FLIPS", _flips,
-     "Term Structure Turns Upside Down"),
-    ("PUTS_PAY_UP", lambda c: _le(c.d_rr, -c.st.hl_skew_move),
-     "Puts Pay Up Again"),
-    ("CALLS_CATCH_UP", lambda c: _ge(c.d_rr, c.st.hl_skew_move),
-     "Calls Catch Up; Skew Relaxes a Notch"),
-    ("FLATTENS", lambda c: _le(c.d_slope, -c.st.hl_slope_move),
-     "Term Structure Flattens; Nobody Panics"),
-    ("STEEPENS", lambda c: _ge(c.d_slope, c.st.hl_slope_move),
-     "Term Structure Steepens; The Long End Leans Back"),
-    ("VOL_EDGES_UP", lambda c: _ge(c.d_atm, c.st.hl_move),
-     "Vol Edges Up {d_atm} Points"),
-    ("VOL_EASES", lambda c: _le(c.d_atm, -c.st.hl_move),
-     "Vol Eases {d_atm_abs} Points"),
-    ("CURVE_STAYS_FLIPPED", lambda c: _le(c.cur.slope, -1e-12),
-     "Curve Still Upside Down; Near Month Keeps the Premium"),
-    ("BUSY_BLOTTER", lambda c: c.cur.n_arb >= c.st.hl_busy_blotter,
-     "Busy Night at the Blotter"),
-    ("OFF_THE_CURVE", lambda c: c.cur.n_mis >= 1,
-     "Strikes Wander Off the Curve"),
-    ("WINGS_WARNED", lambda c: c.cur.n_wing >= c.st.hl_wing_crowd,
-     "Wings Extrapolated, Warnings Issued"),
-    ("NOTHING_MOVES", _steady,
-     "Smile Unchanged to Two Decimals"),
-    ("QUIET_BLOTTER", lambda c: c.cur.n_arb == 0,
-     "Quiet Day at the Blotter"),
-    ("SMILE_HOLDS", lambda c: True,
-     "Smile Holds Its Shape"),
+    ("FIRST_EDITION", lambda c: c.prev is None, "First Edition: The Smile Sits for Its Portrait"),
+    ("THIN_PAPER", lambda c: c.cur.atm30 is None, "Thin Paper: Too Few Expiries to Read the Month"),
+    (
+        "VOL_JUMPS",
+        lambda c: _ge(c.d_atm, c.st.hl_big_move),
+        "Vol Jumps {d_atm_abs} Points in a Session",
+    ),
+    (
+        "VOL_SHEDS",
+        lambda c: _le(c.d_atm, -c.st.hl_big_move),
+        "Vol Sheds {d_atm_abs} Points in a Session",
+    ),
+    ("CURVE_FLIPS", _flips, "Term Structure Turns Upside Down"),
+    ("PUTS_PAY_UP", lambda c: _le(c.d_rr, -c.st.hl_skew_move), "Puts Pay Up Again"),
+    (
+        "CALLS_CATCH_UP",
+        lambda c: _ge(c.d_rr, c.st.hl_skew_move),
+        "Calls Catch Up; Skew Relaxes a Notch",
+    ),
+    (
+        "FLATTENS",
+        lambda c: _le(c.d_slope, -c.st.hl_slope_move),
+        "Term Structure Flattens; Nobody Panics",
+    ),
+    (
+        "STEEPENS",
+        lambda c: _ge(c.d_slope, c.st.hl_slope_move),
+        "Term Structure Steepens; The Long End Leans Back",
+    ),
+    ("VOL_EDGES_UP", lambda c: _ge(c.d_atm, c.st.hl_move), "Vol Edges Up {d_atm_abs} Points"),
+    ("VOL_EASES", lambda c: _le(c.d_atm, -c.st.hl_move), "Vol Eases {d_atm_abs} Points"),
+    (
+        "CURVE_STAYS_FLIPPED",
+        lambda c: _le(c.cur.slope, -1e-12),
+        "Curve Still Upside Down; Near Month Keeps the Premium",
+    ),
+    ("BUSY_BLOTTER", lambda c: c.cur.n_arb >= c.st.hl_busy_blotter, "Busy Night at the Blotter"),
+    ("OFF_THE_CURVE", lambda c: c.cur.n_mis >= 1, "Strikes Wander Off the Curve"),
+    (
+        "WINGS_WARNED",
+        lambda c: c.cur.n_wing >= c.st.hl_wing_crowd,
+        "Wings Extrapolated, Warnings Issued",
+    ),
+    ("NOTHING_MOVES", _steady, "Smile Unchanged to Two Decimals"),
+    ("QUIET_BLOTTER", lambda c: c.cur.n_arb == 0, "Quiet Day at the Blotter"),
+    ("SMILE_HOLDS", lambda c: True, "Smile Holds Its Shape"),
 ]
 
 KICKERS = {
-    "FIRST_EDITION": "Hold the front page", "THIN_PAPER": "Short of expiries",
-    "VOL_JUMPS": "The month reprices", "VOL_SHEDS": "The month reprices",
-    "CURVE_FLIPS": "Term structure", "CURVE_STAYS_FLIPPED": "Term structure",
-    "PUTS_PAY_UP": "Skew watch", "CALLS_CATCH_UP": "Skew watch",
-    "FLATTENS": "Term structure", "STEEPENS": "Term structure",
-    "VOL_EDGES_UP": "At the money", "VOL_EASES": "At the money",
-    "BUSY_BLOTTER": "From the Blotter", "OFF_THE_CURVE": "From the Blotter",
-    "WINGS_WARNED": "Wing warnings", "NOTHING_MOVES": "Still life",
-    "QUIET_BLOTTER": "From the Blotter", "SMILE_HOLDS": "Still life",
+    "FIRST_EDITION": "Hold the front page",
+    "THIN_PAPER": "Short of expiries",
+    "VOL_JUMPS": "The month reprices",
+    "VOL_SHEDS": "The month reprices",
+    "CURVE_FLIPS": "Term structure",
+    "CURVE_STAYS_FLIPPED": "Term structure",
+    "PUTS_PAY_UP": "Skew watch",
+    "CALLS_CATCH_UP": "Skew watch",
+    "FLATTENS": "Term structure",
+    "STEEPENS": "Term structure",
+    "VOL_EDGES_UP": "At the money",
+    "VOL_EASES": "At the money",
+    "BUSY_BLOTTER": "From the Blotter",
+    "OFF_THE_CURVE": "From the Blotter",
+    "WINGS_WARNED": "Wing warnings",
+    "NOTHING_MOVES": "Still life",
+    "QUIET_BLOTTER": "From the Blotter",
+    "SMILE_HOLDS": "Still life",
 }
 
 

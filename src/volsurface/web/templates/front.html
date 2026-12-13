@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set page = 'front' %}
+{% block title %}{{ headline|striptags }}{% endblock %}
+{% block main %}
+<div class="wrap front">
+  <article class="lead">
+    <p class="kicker">{{ kicker }}</p>
+    <h1 class="headline">{{ headline }}</h1>
+    <p class="deck">Tonight's tally: arbitrage flags {{ f.n_arb }}, wing warnings {{ f.n_wing }}, strikes off the curve {{ f.n_mis }}. Expiries fitted {{ f.n_fit }}, from {{ f.n_quotes }} quotes.</p>
+    <dl class="figures">
+      <div><dt>At the money, one month</dt><dd class="big">{{ f.atm30 }}</dd><dd class="chg">{{ f.d_atm }} <span class="unit">vol pts on the session</span></dd></div>
+      <div><dt>Risk reversal, quarter-delta</dt><dd class="big">{{ f.rr30 }}</dd><dd class="chg">{{ f.d_rr }} <span class="unit">vol pts; below zero, puts cost more</span></dd></div>
+      <div><dt>Term slope, three months less one</dt><dd class="big">{{ f.slope }}</dd><dd class="chg">{{ f.d_slope }} <span class="unit">vol pts; below zero, the curve is inverted</span></dd></div>
+    </dl>
+    <figure class="teaser-fig">
+      <a href="{{ root }}{{ here }}smile.html" aria-label="Open the Smile Section">{{ teaser }}</a>
+      <figcaption>Tonight's surface in wire: moneyness across, expiries running back, volatility up. Blank where nobody quoted. The one you can turn is in the Smile Section.</figcaption>
+    </figure>
+    {% if prev %}<p class="prevnext"><a href="{{ root }}e/{{ prev.d }}/index.html">Previous edition</a></p>{% endif %}
+  </article>
+  <aside class="rail" aria-label="Desks">
+    <section class="box">
+      <h2>Arbitrage Police Blotter</h2>
+      <p class="count">{{ f.n_arb }}</p>
+      <p>arbitrage flags against tonight's raw fit. They are printed, not corrected.</p>
+      <h3 class="sec-sub">Wing Warnings</h3>
+      <p><span class="count">{{ f.n_wing }}</span></p>
+      <p class="small">Model extrapolation beyond the last quote. A warning, not an arrest.</p>
+      <a class="more" href="{{ root }}blotter.html">Read the Blotter</a>
+    </section>
+    <section class="box">
+      <h2>The Noise Desk</h2>
+      {% if study %}
+      {% set nz = study.noise[1] %}
+      <p>Of a residual between half a point and one point, {{ nz.frac }} is gone by the next close ({{ nz.lo }} to {{ nz.hi }}, n = {{ nz.n }} quote-days).</p>
+      <p class="small">A data-quality measurement on end-of-day closes, not a trading claim.</p>
+      <a class="more" href="{{ root }}corrections.html#noise">Full results</a>
+      {% else %}
+      <p>Study results are printed in the latest edition only. Printing them here would quote the future.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

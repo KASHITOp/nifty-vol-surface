@@ -1,0 +1,18 @@
+
+=== E2-2 check demos, 2026-12-14T01:37:48 ===
+receipt test: guard broken (src/volsurface/web/templates/front.html: '<p class="kicker">{{ kicker }}</p>' -> '<p class="kicker">{{ kicker }}</p><p>Circulation 4200 copies</p>'): exit 1: FAILED tests/test_site.py::test_every_number_has_a_receipt - AssertionError: ...
+receipt test: restored: exit 0: .                                                                        [100%]
+lookahead test: guard broken (src/volsurface/web/site.py: 'continue  # the no-lookahead guard' -> 'pass  # guard removed for the demo'): exit 1: FAILED tests/test_site.py::test_future_dated_surface_never_appears - Assertio...
+lookahead test: restored: exit 0: .                                                                        [100%]
+raw-vs-repaired test: guard broken (src/volsurface/web/templates/smile.html: '<p class="repaired"><span class="repaired-label">{{ LABEL }}</span>' -> '<p class="repaired"><span>Alternative fit</span>'): exit 1: FAILED tests/test_site.py::test_no_repaired_value_without_label - AssertionEr...
+raw-vs-repaired test: restored: exit 0: .                                                                        [100%]
+
+=== E2-2 screenshot fixes ===
+- front: the ridgeline teaser read as loose strokes; replaced it with a wireframe mesh of the raw surface (cells drawn only where both expiries were quoted), viewBox cropped to the drawing.
+- front 390: the nav wrapped onto 3 lines; it is now one horizontally scrollable strip, and the edition line is smaller.
+- smile 1440: 3D axis titles were unreadable in WebGL; moved into the caption (ln(K/F), days to expiry, IV in vol pts), camera closer, grid 61 -> 121 points for smoother edges.
+- smile 390: the 3D surface was cropped at the sides; the camera steps back on narrow screens.
+- blotter: arbitrage sizes printed -0.0000 at 4 dp; now 6 dp.
+- archive: headlines printed "Vol Jumps +1.10" with a sign; jump/edge sizes are now unsigned, and the series axis titles are shortened (they ran past the plot).
+- corrections: "On Wed 9 Dec 2026, the evening of the correction" was wrong (the correction used the 9 Dec file); reworded. Hypothesis sentence reworded.
+- all pages, both widths: 0 px horizontal overflow, 0 JS errors. Front page first load 205 KB (no Plotly on the front).

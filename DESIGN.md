@@ -125,14 +125,14 @@ inverted curve that stays inverted is news only on a day when nothing moved.
 |---|---|---|
 | FIRST_EDITION | no previous date | First Edition: The Smile Sits for Its Portrait |
 | THIN_PAPER | ATM30 unavailable | Thin Paper: Too Few Expiries to Read the Month |
-| VOL_JUMPS | dATM30 ≥ big_move | Vol Jumps {d_atm} Points in a Session |
+| VOL_JUMPS | dATM30 ≥ big_move | Vol Jumps {d_atm_abs} Points in a Session |
 | VOL_SHEDS | dATM30 ≤ −big_move | Vol Sheds {d_atm_abs} Points in a Session |
 | CURVE_FLIPS | SLOPE < 0 and previous SLOPE ≥ 0 | Term Structure Turns Upside Down |
 | PUTS_PAY_UP | dRR30 ≤ −skew_move | Puts Pay Up Again |
 | CALLS_CATCH_UP | dRR30 ≥ skew_move | Calls Catch Up; Skew Relaxes a Notch |
 | FLATTENS | dSLOPE ≤ −slope_move | Term Structure Flattens; Nobody Panics |
 | STEEPENS | dSLOPE ≥ slope_move | Term Structure Steepens; The Long End Leans Back |
-| VOL_EDGES_UP | dATM30 ≥ move | Vol Edges Up {d_atm} Points |
+| VOL_EDGES_UP | dATM30 ≥ move | Vol Edges Up {d_atm_abs} Points |
 | VOL_EASES | dATM30 ≤ −move | Vol Eases {d_atm_abs} Points |
 | CURVE_STAYS_FLIPPED | SLOPE < 0 | Curve Still Upside Down; Near Month Keeps the Premium |
 | BUSY_BLOTTER | arbitrage flags ≥ busy_blotter | Busy Night at the Blotter |

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set page = 'blotter' %}
+{% block title %}Arbitrage Police Blotter{% endblock %}
+{% block main %}
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">The flag desk</p>
+    <h1>Arbitrage Police Blotter</h1>
+    <p class="deck">Every arbitrage the raw fit committed, across all {{ s.n_days }} editions. Nothing is corrected here: the raw fit is printed as fitted, and its offences with it.</p>
+  </header>
+  <aside class="box record" aria-labelledby="h-record">
+    <h2 id="h-record">Track Record</h2>
+    <p class="record-line">Mispricing flags: {{ s.mis_now }} in {{ s.n_days }} days. Backtest verdict: not shown.</p>
+    <p>The pre-registered backtest ran on the earlier fit, which raised {{ s.c_flags }} flags; it needed at least {{ s.c_need }} events to say anything at all. This paper has never printed a buy or a sell, and it will not start.</p>
+  </aside>
+  <section aria-labelledby="h-arb">
+    <h2 id="h-arb">The Charge Sheet</h2>
+    <p>{{ n_arb }} arbitrage flags on the raw fit, newest first.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Arbitrage flags">
+      <table><thead><tr><th>Date</th><th>Expiry</th><th>Offence</th><th class="n">ln(K/F) from</th><th class="n">to</th><th class="n">Size</th></tr></thead><tbody>
+      {% for r in arb %}<tr><td>{{ r.date }}</td><td>{{ r.expiry }}</td><td>{{ r.kind }}</td><td class="n">{{ r.k0 }}</td><td class="n">{{ r.k1 }}</td><td class="n">{{ r.size }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+  <section aria-labelledby="h-mis">
+    <h2 id="h-mis">Off the Curve</h2>
+    <p>Strikes whose closing IV sat further from the fit than the threshold allows. A flag is a description of one close, not a call.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Mispricing flags">
+      <table><thead><tr><th>Date</th><th>Expiry</th><th class="n">Strike</th><th>Type</th><th class="n">IV</th><th class="n">Fit</th><th class="n">IV less fit</th></tr></thead><tbody>
+      {% for r in mis %}<tr><td>{{ r.date }}</td><td>{{ r.expiry }}</td><td class="n">{{ r.strike }}</td><td>{{ r.type }}</td><td class="n">{{ r.iv }}</td><td class="n">{{ r.fit }}</td><td class="n">{{ r.resid }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+  <section aria-labelledby="h-wing">
+    <h2 id="h-wing">Wing Warnings</h2>
+    <p>{{ n_wing }} times the fitted wing ran steeper than Lee's bound out where nobody quoted. Model extrapolation, no quotes: a warning, never counted as arbitrage.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Wing warnings">
+      <table><thead><tr><th>Date</th><th>Expiry</th><th>Wing</th><th class="n">Wing slope</th></tr></thead><tbody>
+      {% for r in wing %}<tr><td>{{ r.date }}</td><td>{{ r.expiry }}</td><td>{{ r.side }}</td><td class="n">{{ r.slope }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+</div>
+{% endblock %}

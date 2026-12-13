@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-IN" data-root="{{ root }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · The Daily Smile</title>
+<meta name="description" content="An evening paper for the NIFTY implied-volatility surface, printed from NSE bhavcopies after 18:00 IST. Every number has a receipt.">
+<meta name="theme-color" content="#F2D3C2">
+<link rel="preload" href="{{ root }}static/fonts/fraunces-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ root }}static/fonts/geist-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}static/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the news</a>
+<header class="masthead">
+  <div class="wrap">
+    <p class="edition furniture">Vol. I · No. {{ ed }} · Bhavcopy Edition · printed after 18:00 IST</p>
+    <p class="title"><a href="{{ root }}index.html">The Daily Smile</a></p>
+    <p class="tagline">Every number has a receipt.</p>
+    <p class="dateline furniture">{{ fdate(day.d) }} · NIFTY options on the NSE</p>
+  </div>
+</header>
+<nav class="sections" aria-label="Sections">
+  <ul>
+    <li><a href="{{ root }}{{ here }}index.html"{% if page == 'front' %} aria-current="page"{% endif %}>Front Page</a></li>
+    <li><a href="{{ root }}{{ here }}smile.html"{% if page == 'smile' %} aria-current="page"{% endif %}>The Smile Section</a></li>
+    <li><a href="{{ root }}blotter.html"{% if page == 'blotter' %} aria-current="page"{% endif %}>Police Blotter</a></li>
+    <li><a href="{{ root }}archive.html"{% if page == 'archive' %} aria-current="page"{% endif %}>Back Issues</a></li>
+    <li><a href="{{ root }}corrections.html"{% if page == 'corrections' %} aria-current="page"{% endif %}>Corrections &amp; Receipts</a></li>
+  </ul>
+</nav>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer>
+  <div class="wrap">
+    <p>Not investment advice. This paper describes published closing prices; it predicts nothing and recommends nothing.<br>Set in Fraunces, Source Serif 4 and Geist Mono, under the SIL Open Font License.</p>
+    <p class="folio furniture">Page {{ folio }}</p>
+  </div>
+</footer>
+<div id="receipt" class="receipt" role="dialog" aria-modal="false" aria-labelledby="receipt-h" hidden></div>
+<script type="application/json" id="receipts">{{ receipts }}</script>
+<script src="{{ root }}static/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set page = 'corrections' %}
+{% block title %}Corrections &amp; Receipts{% endblock %}
+{% block main %}
+<div class="wrap prose">
+  <header class="page-head">
+    <p class="kicker">The standards desk</p>
+    <h1>Corrections &amp; Receipts</h1>
+    <p class="deck">How the paper is printed, what we got wrong, and what the studies did and did not show.</p>
+  </header>
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">How the Paper Is Printed</h2>
+    <p>Each evening NSE publishes the F&amp;O bhavcopy. We treat it as public from {{ c.cutoff }} IST and read nothing later: an edition for a date sees only files public by that evening, and a test fails if it ever sees more.</p>
+    <p>From the NIFTY option rows we keep the liquid ones: open interest of at least {{ c.min_oi }} contracts and a price of at least {{ c.ticks }} ticks. Implied volatilities come from closing prices. Each expiry's forward is read from put-call parity. One SVI curve is fitted per expiry, weighted by vega, and is never bent to satisfy anything.</p>
+    <p>Then the fit is checked, not fixed. Butterfly and calendar arbitrage and over-steep wings are flagged for the Blotter. A strike is flagged off the curve when its IV sits more than {{ c.mis_vp }} vol points and more than {{ c.mis_sig }} robust standard deviations from the fit.</p>
+    <p>A separate repaired surface (SSVI) exists for comparison only. It is always labelled <span class="repaired-label">{{ LABEL }}</span>, always drawn beside the raw fit, and never replaces it.</p>
+  </section>
+  <section aria-labelledby="h-d17">
+    <h2 id="h-d17">Correction: Settle Is Not Close</h2>
+    <p>Our first fits used NSE's settlement price. For thinly traded strikes that price is NSE's own model price, not a trade. In the {{ c.d17 }} file, the one the correction was measured on, the settle differed from the close on {{ c.share_all }} of option rows, including {{ c.share_traded }} of rows that traded.</p>
+    <p>One example: the {{ c.ex_expiry }} {{ c.ex_strike }} put closed at ₹{{ c.ex_close }} but settled at ₹{{ c.ex_settle }}. Settles like that printed a fake flat block of {{ c.old_block }}% IV and {{ c.old_flags }} spurious mispricing flags. We switched to closing prices and now exclude rows whose settle and close disagree; that expiry's fit error fell from {{ c.old_rmse }} to {{ c.new_rmse }} vol points. Futures still use the settle.</p>
+  </section>
+  <section aria-labelledby="noise">
+    <h2 id="noise">The Noise Desk, in Full</h2>
+    <p>How much of the gap between a closing IV and the fit is gone by the next close? A data-quality measurement on end-of-day closes, which have no bid or ask, not a trading claim. The rules were pre-registered before any outcome was computed.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Noise desk results">
+      <table><thead><tr><th>Residual, vol points</th><th class="n">Gone by next close</th><th class="n">Bootstrap interval</th><th class="n">Quote-days</th></tr></thead><tbody>
+      {% for r in s.noise %}<tr><td>{{ r.label }}</td><td class="n">{{ r.frac }}</td><td class="n">{{ r.lo }} to {{ r.hi }}</td><td class="n">{{ r.n }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <p>First hypothesis, that residuals revert in every size bin: {{ s.h1 }}, because the smallest and largest bins are too noisy or too rare. Second, that thin strikes revert more than busy ones: supported in {{ s.h2k }} of {{ s.h2n }} bins, one of them resting on a single observation.</p>
+  </section>
+  <section aria-labelledby="h-c">
+    <h2 id="h-c">The Backtest: Not Shown</h2>
+    <p>Do flagged strikes drift back to the fit? The pre-registered test needed at least {{ s.c_need }} events. Over {{ s.n_days }} days the fit it ran on raised {{ s.c_flags }} mispricing flags; the current fit raises {{ s.mis_now }}. The verdict is "not shown", whatever the point estimates say. A real test needs far more history.</p>
+  </section>
+  <section aria-labelledby="h-repair">
+    <h2 id="h-repair">The Repair Shop</h2>
+    <p class="repaired"><span class="repaired-label">{{ LABEL }}</span>. Forcing each date's surface to be arbitrage-free moved it by a median of {{ s.rep_med }} vol points RMSE across {{ s.rep_slices }} expiry-slices; the worst slice moved {{ s.rep_worst }}, and the largest single move was {{ s.rep_max }} vol points at strike {{ s.rep_max_strike }}, deep in a long-dated wing. Much of that is the repair model's stiffness, so read it as an upper bound on the price of being arbitrage-free.</p>
+  </section>
+  <section aria-labelledby="h-leak">
+    <h2 id="h-leak">Leak Checks</h2>
+    <p>No edition may know tomorrow. Every loader filters on the time a file became public, and the tests plant future files and change later prices to prove nothing moves. Each guard was deleted once on purpose to watch its test fail, then restored; the demonstrations are logged with the code.</p>
+  </section>
+  <section aria-labelledby="h-src">
+    <h2 id="h-src">Sources</h2>
+    <p>One source only: the official NSE UDiFF F&amp;O bhavcopy, {{ c.n_files }} files, downloaded politely and never scraped. Every receipt names the file, its cryptographic fingerprint and its trade date. The risk-free rate is a single recorded T-bill yield; a dated history of rates is still on the open list.</p>
+  </section>
+  <section aria-labelledby="h-advice">
+    <h2 id="h-advice">Not Investment Advice</h2>
+    <p>This paper describes published closing prices. It does not predict, recommend, or offer to buy or sell anything, and nothing in it is investment advice.</p>
+  </section>
+</div>
+{% endblock %}

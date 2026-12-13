@@ -84,13 +84,18 @@ def test_chosen_rule_holds_and_no_earlier_rule_does() -> None:
     rng = np.random.default_rng(7)
     seen = set()
     for _ in range(5000):
+
         def m() -> Metrics:
             a = None if rng.random() < 0.05 else 13 + rng.normal(0, 0.8)
             return Metrics(
-                a, None if rng.random() < 0.05 else -1 + rng.normal(0, 0.3),
+                a,
+                None if rng.random() < 0.05 else -1 + rng.normal(0, 0.3),
                 None if a is None or rng.random() < 0.05 else a + rng.normal(0.5, 0.6),
-                int(rng.integers(0, 5)), int(rng.integers(0, 5)), int(rng.integers(0, 2)),
+                int(rng.integers(0, 5)),
+                int(rng.integers(0, 5)),
+                int(rng.integers(0, 2)),
             )
+
         c, p = m(), (None if rng.random() < 0.02 else m())
         rid, _ = pick(c, p, ST)
         seen.add(rid)
@@ -102,8 +107,13 @@ def test_chosen_rule_holds_and_no_earlier_rule_does() -> None:
 
 
 def test_metrics_interpolate_in_total_variance() -> None:
-    ts = pd.DataFrame({"T": [10 / 365, 50 / 365, 120 / 365], "atm_iv": [0.12, 0.14, 0.15],
-                       "rr25": [-0.01, -0.02, -0.03]})
+    ts = pd.DataFrame(
+        {
+            "T": [10 / 365, 50 / 365, 120 / 365],
+            "atm_iv": [0.12, 0.14, 0.15],
+            "rr25": [-0.01, -0.02, -0.03],
+        }
+    )
     m = metrics(ts, 0, 0, 0)
     t0, t1 = 10 / 365, 50 / 365
     w = np.interp(30 / 365, [t0, t1], [0.12**2 * t0, 0.14**2 * t1])

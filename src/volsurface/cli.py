@@ -116,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--date", required=True, help="trade date YYYY-MM-DD")
         p.add_argument("--as-of", help="ISO timestamp (default: --date 18:00 IST)")
+    sp = sub.add_parser("site", help="write The Daily Smile static site from built outputs")
+    sp.add_argument("--out", type=Path, default=Path("site"))
+    sp.add_argument("--as-of", help="ISO timestamp (default: now); later dates are left out")
     ra = sub.add_parser("run-all", help="build + report every ingested trade date")
     ra.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = ap.parse_args(argv)
@@ -147,6 +150,13 @@ def main(argv: list[str] | None = None) -> int:
                 f"built {d}: {len(s.fitted())} expiries fitted, {len(s.violations)} "
                 f"arbitrage flags, {len(s.mispricing)} mispricing flags"
             )
+        return 0
+    if args.cmd == "site":
+        from volsurface.web.site import build_site  # lazy: the site imports this module
+
+        t = datetime.fromisoformat(args.as_of) if args.as_of else datetime.now(config.IST)
+        pages = build_site(root, root / args.out, t if t.tzinfo else t.replace(tzinfo=config.IST))
+        print(f"wrote {len(pages)} pages to {root / args.out}")
         return 0
     if args.cmd == "run-all":
         run_all(root, args.workers)

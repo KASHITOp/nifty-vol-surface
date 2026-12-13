@@ -19,6 +19,14 @@ but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual
 
 ## Run 5 status: E2, The Daily Smile frontend
 
+**E2 (committed)**: `uv run volsurface site` writes 180 pages to `site/` (gitignored), offline, for
+all 88 dates: per edition a front page and a Smile Section, plus the Blotter, Back Issues and
+Corrections & Receipts, and `site/data/<date>.json` with a receipt per value (D-49..D-52).
+Front page for 2026-12-09: "Quiet Day at the Blotter". Front-page first load 205 KB. Checks in
+`tests/test_site.py` (receipts, lookahead, raw-vs-repaired), each demoed failing in
+`data/e2_checks_demo.log`. Screenshots: `uv run python scripts/shots_E2.py` -> `site/_shots/`
+(needs Chrome installed). Preview: `.claude/launch.json` "site" serves `site/` on port 8766.
+
 **E2-0 (committed)**: `DESIGN.md` (palette with checked contrast, type, grid, charts, numbers,
 receipts, headline rules) and the headline engine `src/volsurface/web/headline.py` with
 `tests/test_headline.py` (D-47, D-48). Fonts in `src/volsurface/web/static/fonts/` (OFL).

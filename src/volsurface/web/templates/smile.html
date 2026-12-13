@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set page = 'smile' %}
+{% block title %}The Smile Section, {{ fdate(day.d) }}{% endblock %}
+{% block main %}
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">The Smile Section</p>
+    <h1>The Surface, as Printed by Tonight's Closes</h1>
+    <p class="deck">{{ n_fit }} expiries fitted. {{ n_insuff }} listed expiries had too few liquid quotes and are named below, not drawn.</p>
+  </header>
+  <section aria-labelledby="h-surface">
+    <h2 id="h-surface">The Raw Surface</h2>
+    <div class="pair">
+      <figure class="panel raw">
+        <div class="plot plot3d" data-fig="raw3d" role="img" aria-label="Interactive 3D implied-volatility surface from the raw SVI fit: log-moneyness, days to expiry and IV in vol points, each expiry drawn only over its quoted strikes."></div>
+        <script type="application/json" id="raw3d">{{ raw3d }}</script>
+        <figcaption>The market fit, as fitted. Across: ln(K/F). Back: days to expiry. Up: IV in vol points. Drag to turn it. {{ raw_rcpt }}</figcaption>
+      </figure>
+      {% if rep3d %}
+      <figure class="panel repaired" id="rep-panel" hidden>
+        <p class="repaired-label">{{ LABEL }}</p>
+        <div class="plot plot3d" data-fig="rep3d" role="img" aria-label="{{ LABEL }}: interactive 3D surface of the SSVI repair, for comparison with the raw fit only."></div>
+        <script type="application/json" id="rep3d">{{ rep3d }}</script>
+        <figcaption>The same surface forced arbitrage-free (SSVI). Shown for comparison, never instead. {{ rep_rcpt }}</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+    {% if rep3d %}<button type="button" class="toggle" aria-expanded="false" aria-controls="rep-panel">Show the repaired surface beside it</button>{% endif %}
+  </section>
+  <section aria-labelledby="h-smiles">
+    <h2 id="h-smiles">Smiles by Expiry</h2>
+    <p class="key">Dots: market closes. Solid: the raw SVI fit. <span class="repaired-label">Dashed: {{ LABEL }}</span>. No line extends past the quoted strikes.</p>
+    <div class="smile-grid">
+    {% for s in smiles %}
+      <figure class="smile">
+        <h3>{{ s.expiry }}</h3>
+        <p class="meta">{{ s.n }} quotes · at the money {{ s.atm }} · fit error {{ s.rmse }} vol pts</p>
+        <div class="plot" data-fig="{{ s.id }}" role="img" aria-label="Smile for one expiry: market IV dots, raw SVI line{% if s.has_rep %}, and the {{ LABEL }} dashed line{% endif %}, by strike."></div>
+        <script type="application/json" id="{{ s.id }}">{{ s.fig }}</script>
+        {% if s.has_rep %}
+        <p class="repaired"><span class="repaired-label">{{ LABEL }}</span>{% if s.rep %}: moved {{ s.rep.rmse }} vol pts RMSE, at most {{ s.rep.max }} at strike {{ s.rep.at }}.{% endif %}</p>
+        {% endif %}
+        <figcaption>{{ s.rcpt }}</figcaption>
+      </figure>
+    {% endfor %}
+    </div>
+  </section>
+  {% if insuff %}
+  <section aria-labelledby="h-thin">
+    <h2 id="h-thin">Too Thin to Print</h2>
+    <p>Listed, but left INSUFFICIENT_DATA: not enough liquid quotes for an honest fit.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Expiries without a fit">
+      <table><thead><tr><th>Expiry</th><th>Why</th></tr></thead><tbody>
+      {% for x in insuff %}<tr><td>{{ x.expiry }}</td><td>{{ x.why }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

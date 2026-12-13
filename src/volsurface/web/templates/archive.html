@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set page = 'archive' %}
+{% block title %}Back Issues{% endblock %}
+{% block main %}
+<div class="wrap">
+  <header class="page-head">
+    <p class="kicker">The morgue</p>
+    <h1>Back Issues</h1>
+    <p class="deck">{{ n_days }} editions, one per bhavcopy. Pick any date; each edition shows only what was public that evening.</p>
+  </header>
+  <section aria-labelledby="h-series">
+    <h2 id="h-series">The Run of the Paper</h2>
+    <div class="series">
+    {% for g in figs %}
+      <figure class="panel">
+        <div class="plot" data-fig="{{ g.id }}" role="img" aria-label="Line chart: {{ g.title }}, one point per edition, raw fit only."></div>
+        <script type="application/json" id="{{ g.id }}">{{ g.fig }}</script>
+        <figcaption>{{ g.title }}. Raw fit only. {{ g.rcpt }}</figcaption>
+      </figure>
+    {% endfor %}
+    </div>
+  </section>
+  <section aria-labelledby="h-issues">
+    <h2 id="h-issues">Every Edition</h2>
+    <ul class="issues">
+    {% for it in items %}
+      <li><span>{{ it.date }}</span><span class="hl">{{ it.head }}</span><span class="links"><a href="e/{{ it.d }}/index.html" aria-label="Front page of {{ fdate(it.d) }}">Front page</a> <a href="e/{{ it.d }}/smile.html" aria-label="Smiles of {{ fdate(it.d) }}">Smiles</a></span></li>
+    {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
