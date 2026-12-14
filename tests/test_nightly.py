@@ -183,6 +183,6 @@ def test_git_tracks_no_raw_nse_file_or_secret_outside_the_fixtures() -> None:
         f
         for f in r.stdout.splitlines()
         if re.search(r"^(data/(raw|store)/|logs/|site/)|\.env|\.parquet$|BhavCopy|\.zip$", f)
-        and not f.startswith("tests/fixtures/bhavcopy/")  # trimmed copies, BLOCKERS B-04
+        and not f.startswith("tests/fixtures/bhavcopy/")  # synthetic fixtures (G1)
     ]
     assert bad == []

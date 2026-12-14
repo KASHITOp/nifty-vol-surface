@@ -35,7 +35,7 @@ def test_schema(day: pd.DataFrame) -> None:
     futs = day[day["instrument"] == "FUT"]
     assert futs["strike"].isna().all() and futs["option_type"].isna().all()
     # the fixture contains 20 non-NIFTY rows; none may survive
-    assert len(day) == 1973
+    assert len(day) == 1859
 
 
 def test_provenance_on_every_row(day: pd.DataFrame) -> None:
@@ -58,7 +58,7 @@ def test_row_id_points_at_the_source_line(day: pd.DataFrame) -> None:
 
 def test_future_price_per_expiry(day: pd.DataFrame) -> None:
     monthly = day[day["expiry"] == pd.Timestamp("2026-12-29")]
-    assert monthly["future_price"].eq(26068.0).all()
+    assert monthly["future_price"].eq(26025.9).all()
     weekly = day[day["expiry"] == pd.Timestamp("2026-12-15")]
     assert weekly["future_price"].isna().all()
 
@@ -160,3 +160,30 @@ def test_liquidity_filters_flag_not_delete() -> None:
     assert out["flag_far_wing"].tolist() == [False, False, False, True, False]
     assert out["flag_theoretical_settle"].tolist() == [False, False, False, False, True]
     assert out["excluded"].tolist() == [False, True, True, True, True]
+
+
+def test_fixtures_are_synthetic_and_reproducible() -> None:
+    """G1 (B-04): the committed fixtures come from the generator, not from an NSE file."""
+    from tests.conftest import D1
+    from tests.fixtures.make_synthetic_bhavcopy import HEADER, build_zip
+
+    for ymd in (D1, D2):
+        name, blob = build_zip(datetime.strptime(ymd, "%Y%m%d").date())
+        assert fixture_zip(ymd).read_bytes() == blob and fixture_zip(ymd).name == name
+        with zipfile.ZipFile(fixture_zip(ymd)) as z:
+            rows = [ln.split(",") for ln in z.read(z.namelist()[0]).decode().splitlines()]
+        assert ",".join(rows[0]) == HEADER
+        assert {r[7] for r in rows[1:]} - {"NIFTY"} <= {f"SYNTH{chr(65 + i)}" for i in range(20)}
+
+
+REAL = sorted((Path(__file__).parents[1] / "data" / "raw").glob("BhavCopy_NSE_FO_*.csv.zip"))
+
+
+@pytest.mark.skipif(not REAL, reason="no real NSE files in data/raw/ (local-only check)")
+def test_real_file_has_the_layout_the_synthetic_fixture_copies() -> None:
+    from tests.fixtures.make_synthetic_bhavcopy import HEADER
+
+    with zipfile.ZipFile(REAL[-1]) as z:
+        first = z.read(z.namelist()[0]).decode().splitlines()[0]
+    assert first == HEADER
+    assert not parse_zip(REAL[-1]).empty

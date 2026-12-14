@@ -1,4 +1,25 @@
-# volsurface — Nifty Volatility Surface Engine
+# The Daily Smile (volsurface)
+
+A NIFTY options volatility surface where every number has a receipt: end-of-day implied-vol smiles
+from NSE's F&O bhavcopy, a raw SVI fit per expiry (the headline), flags for arbitrage and
+off-curve strikes, and a clearly labelled repaired surface beside it.
+
+```powershell
+uv sync
+uv run volsurface run-all      # build every cached trade date
+uv run volsurface site         # write the static site to site/
+uv run volsurface nightly      # add tonight's edition (fetch, build, check, swap)
+```
+
+Live site: _link goes here once the site is published._
+
+**Data note.** Derived from NSE's public F&O bhavcopy; raw files are not redistributed. The risk-free
+rate is a hand-entered table of RBI 182-day T-bill cut-off yields with a press-release link per row.
+Not affiliated with NSE or RBI. Not investment advice. Code: MIT (see `LICENSE`).
+
+---
+
+## Engine notes
 
 End-of-day NIFTY index option volatility surfaces from NSE's official F&O bhavcopy:
 

@@ -9,6 +9,12 @@ Impact: arbitrage flags 22 -> 23, mispricing 6 -> 6, WING_WARNING 43 -> 43, CP_G
 max |dATM IV| 0.112 vol pts. C and C2 reruns kept in `baselines/post_G0/robustness/`; dated "Rates addendum" appended to both reports (verdicts unchanged).
 Corrections & Receipts page now carries the dated rate table with RBI links.
 
+**G1 (committed): synthetic fixtures, LICENSE (MIT), README stub; pre-flight found NSE files in history -> STOPPED (B-05).** Fixtures are
+synthetic (D-66, `uv run python tests/fixtures/make_synthetic_bhavcopy.py`). History scan (D-67): gitleaks 0 secrets over 34 commits, but
+commit `5cb9ae9` contains the two trimmed real NSE zips. **G2 (public repo, Pages) and G3 (`nightly --publish`) were NOT run; nothing pushed,
+history not rewritten.** To continue: choose in BLOCKERS B-05 (rewrite history / publish a squashed fresh repo / accept after checking NSE terms),
+then run G2/G3. `gh` is logged in as KASHITOp. gitleaks is installed via winget.
+
 ## Run 4 status (2026-12-13)
 
 **B3 (committed)**: D-34 vertex bound reverted to ±1 span (D-40). Lee flags on unquoted wings
