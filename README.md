@@ -15,3 +15,20 @@ uv run pytest
 
 Planning docs live in `.planning/` (GSD layout). Decisions: `DECISIONS.md`. Blockers: `BLOCKERS.md`.
 Status for the next session: `HANDOFF.md`.
+
+## Nightly (local, Windows)
+
+```powershell
+uv run volsurface nightly                    # add tonight's edition; builds into site_next/, swaps on success
+uv run volsurface site --base-url /vol-surface/   # same site under a sub-path (GitHub Pages); default is relative
+```
+
+`nightly` exits 0 with "not public yet" before 18:00 IST, and with "no file (holiday or late)" when NSE has not
+published; it never builds a partial day, and any failed check leaves the previous `site/` untouched
+(reason in `logs/nightly/<date>.log`, exit 1). Running it twice for one date changes nothing.
+It never pushes or deploys.
+
+Retry plan for late files: import `scripts\daily_smile_task.xml` in Task Scheduler (Action, Import Task, or
+`schtasks /create /tn DailySmileNightly /xml scripts\daily_smile_task.xml`). It runs `scripts\nightly.ps1` on
+weekdays at 18:45, 19:45 and 21:15 (the PC's local time, so keep it on India Standard Time), appending to
+`logs\nightly\run-<date>.log`. Edit the two `D:\vol-surface` paths in the XML if the project moves.

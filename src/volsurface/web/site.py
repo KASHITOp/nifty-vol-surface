@@ -1189,8 +1189,11 @@ def _env() -> Environment:
     return env
 
 
-def build_site(root: Path, out: Path, as_of: datetime) -> list[Path]:
-    """Write the static site; return the HTML pages written."""
+def build_site(root: Path, out: Path, as_of: datetime, base_url: str | None = None) -> list[Path]:
+    """Write the static site; return the HTML pages written. Links are relative unless base_url
+    (e.g. "/vol-surface/", "/" or "https://host/path/") is given: then every link starts there."""
+    if base_url is not None and not base_url.endswith("/"):
+        base_url += "/"
     st = config.load_settings(root / "volsurface.toml")
     days = load_days(root / config.STORE_DIR, as_of)
     if not days:
@@ -1209,7 +1212,12 @@ def build_site(root: Path, out: Path, as_of: datetime) -> list[Path]:
 
     def page(tpl: str, path: str, rootrel: str, b: Book, n_page: int, **ctx: Any) -> None:
         html = env.get_template(tpl).render(
-            root=rootrel, receipts=b.json(), folio=n_page, latest=latest, n_ed=len(days), **ctx
+            root=base_url or rootrel,
+            receipts=b.json(),
+            folio=n_page,
+            latest=latest,
+            n_ed=len(days),
+            **ctx,
         )
         p = out / path
         p.parent.mkdir(parents=True, exist_ok=True)

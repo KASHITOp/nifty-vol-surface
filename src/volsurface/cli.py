@@ -119,6 +119,11 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("site", help="write The Daily Smile static site from built outputs")
     sp.add_argument("--out", type=Path, default=Path("site"))
     sp.add_argument("--as-of", help="ISO timestamp (default: now); later dates are left out")
+    sp.add_argument(
+        "--base-url", help="serve under this prefix, e.g. /vol-surface/ (default: relative)"
+    )
+    nt = sub.add_parser("nightly", help="add tonight's edition: fetch, build, check, swap site/")
+    nt.add_argument("--base-url", help="serve under this prefix, e.g. /vol-surface/")
     ra = sub.add_parser("run-all", help="build + report every ingested trade date")
     ra.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = ap.parse_args(argv)
@@ -155,9 +160,15 @@ def main(argv: list[str] | None = None) -> int:
         from volsurface.web.site import build_site  # lazy: the site imports this module
 
         t = datetime.fromisoformat(args.as_of) if args.as_of else datetime.now(config.IST)
-        pages = build_site(root, root / args.out, t if t.tzinfo else t.replace(tzinfo=config.IST))
+        pages = build_site(
+            root, root / args.out, t if t.tzinfo else t.replace(tzinfo=config.IST), args.base_url
+        )
         print(f"wrote {len(pages)} pages to {root / args.out}")
         return 0
+    if args.cmd == "nightly":
+        from volsurface.nightly import nightly
+
+        return nightly(root, base_url=args.base_url)
     if args.cmd == "run-all":
         run_all(root, args.workers)
         return 0

@@ -45,3 +45,7 @@ final pass but 6.78 s when timed alone minutes earlier (run-to-run variance on t
 external drive). Where the time goes (reports/perf_B.md, B0 profile): the SVI grid + refine
 (~4-5 s for 8-9 fitted expiries), vectorised IV and pandas filtering (~1-2 s). A faster refine
 (fewer candidates) would change fits after B4 was measured, so it was not done.
+
+## B-04 (open): two trimmed real NSE files are committed as test fixtures
+
+`tests/fixtures/bhavcopy/BhavCopy_NSE_FO_0_0_0_2026120{8,9}_F_0000.csv.zip` are cut-down copies of real NSE files (D-10; you asked for small committed fixtures). They are the only raw NSE content in git. Before the repo goes public, decide: (a) keep them (check NSE's redistribution terms), or (b) swap them for synthetic fixtures with the same schema and `git rm --cached` them. I left them tracked because removing them breaks every fresh clone's tests; `tests/test_nightly.py::test_git_tracks_no_raw_nse_file_or_secret_outside_the_fixtures` allow-lists exactly these two paths.

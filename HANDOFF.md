@@ -19,6 +19,12 @@ but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual
 
 ## Run 5 status: E2, The Daily Smile frontend
 
+**F0 (committed): nightly runner + publish-safety.** `uv run volsurface nightly` (D-60), Task
+Scheduler files `scripts\nightly.ps1` + `scripts\daily_smile_task.xml`, to import by hand (D-61,
+README "Nightly"); `.gitignore` audit (D-62, open B-04); `site --base-url` (D-63). Tests:
+`tests/test_nightly.py` (before 18:00, no file, success, failing check, partial download, rerun,
+leak check, base-url, git audit). Next: you import the task; decide B-04 and B-01.
+
 **E4 (committed)**: 3D surface across in ln(K/F)/sqrt(T) (D-58, geometry test passes in z) and a
 "Tonight's Smile" box on the front page (D-59). Screenshots: `uv run python scripts/shots_E3.py`
 (front, smile, blotter at 1440 and 390, 2026-12-09 and 2026-08-03).

@@ -13,3 +13,12 @@ reports/*
 .serena/
 site/
 .taste-skill/
+# F0 publish safety: raw/cached NSE files, logs, screenshots, secrets, nightly staging
+logs/
+site/_shots/
+site_next/
+site_old/
+.env
+.env.*
+*.zip
+!tests/fixtures/bhavcopy/*.zip

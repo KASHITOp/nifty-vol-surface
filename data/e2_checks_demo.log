@@ -38,3 +38,16 @@ layout test (390): restored: exit 0: []
 - tables 390: the hidden header row still measured wider than the screen; its cells are now 1 px.
 - stat boxes: level, meaning, then change on its own line.
 - blotter: depth column and note; wing table gained slope, Lee bound, excess.
+
+== F0 demos (2026-12-15)
+-- idempotency guard disabled: the rerun test must fail
+E       AssertionError: assert 1 == 0
+E        +  where 1 = nightly(WindowsPath('C:/Users/karta/AppData/Local/Temp/pytest-of-karta/pytest-766/test_success_swaps_in_the_new_0'), datetime.datetime(2026, 12, 9, 19, 0, tzinfo=zoneinfo.ZoneInfo(key='Asia/Kolkata')), fetch=<tests.test_nightly.Feed object at 0x000001A889E8F5C0>, checks=bad_checks)
+2026-12-09: 1 check(s) failed; site/ left as it was. See logs/nightly/2026-12-09.log
+-- restored
+.                                                                        [100%]
+-- real command, now (01:xx IST):
+2026-12-15: not public yet (before 18:00:00 IST)
+-- git ls-files check:
+tests/fixtures/bhavcopy/BhavCopy_NSE_FO_0_0_0_20261208_F_0000.csv.zip
+tests/fixtures/bhavcopy/BhavCopy_NSE_FO_0_0_0_20261209_F_0000.csv.zip

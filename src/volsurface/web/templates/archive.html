@@ -24,7 +24,7 @@
     <h2 id="h-issues">Every Edition</h2>
     <ul class="issues">
     {% for it in items %}
-      <li><span>{{ it.date }}</span><span class="hl">{{ it.head }}</span><span class="links"><a href="e/{{ it.d }}/index.html" aria-label="Front page of {{ fdate(it.d) }}">Front page</a> <a href="e/{{ it.d }}/smile.html" aria-label="Smiles of {{ fdate(it.d) }}">Smiles</a></span></li>
+      <li><span>{{ it.date }}</span><span class="hl">{{ it.head }}</span><span class="links"><a href="{{ root }}e/{{ it.d }}/index.html" aria-label="Front page of {{ fdate(it.d) }}">Front page</a> <a href="{{ root }}e/{{ it.d }}/smile.html" aria-label="Smiles of {{ fdate(it.d) }}">Smiles</a></span></li>
     {% endfor %}
     </ul>
   </section>
