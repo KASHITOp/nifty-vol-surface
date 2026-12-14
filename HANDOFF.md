@@ -1,5 +1,14 @@
 # Handoff — Nifty Volatility Surface Engine
 
+## Run 6 status (2026-12-15): G0..G3 (rates, fixtures, go public, nightly publish)
+
+**G0 (committed): point-in-time RBI rates, B-01 closed** (D-64, D-65). `data/rates/rates.csv` = nine hand-entered RBI 182-day T-bill
+rows with press-release receipts; r = rate_pct/100 continuous as before; published_at = 18:00 IST on the auction day. All 88 dates
+rebuilt (`baselines/post_G0/`, `uv run python scripts/baseline_G0.py`, diff `uv run python scripts/rates_G0.py` -> `reports/rates_G0.md`).
+Impact: arbitrage flags 22 -> 23, mispricing 6 -> 6, WING_WARNING 43 -> 43, CP_GAP median 0.1588 -> 0.1515 vol pts, max |dForward| 10.06 bp,
+max |dATM IV| 0.112 vol pts. C and C2 reruns kept in `baselines/post_G0/robustness/`; dated "Rates addendum" appended to both reports (verdicts unchanged).
+Corrections & Receipts page now carries the dated rate table with RBI links.
+
 ## Run 4 status (2026-12-13)
 
 **B3 (committed)**: D-34 vertex bound reverted to ±1 span (D-40). Lee flags on unquoted wings

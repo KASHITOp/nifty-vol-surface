@@ -44,9 +44,15 @@
   </section>
   <section aria-labelledby="h-src">
     <h2 id="h-src">Sources</h2>
-    <p>One source only: the official NSE UDiFF F&amp;O bhavcopy, {{ c.n_files }} files, downloaded politely and never scraped. Every receipt names the file, its cryptographic fingerprint and its trade date. The risk-free rate is a single recorded T-bill yield; a dated history of rates is still on the open list.</p>
+    <p>One source of market data only: the official NSE UDiFF F&amp;O bhavcopy, {{ c.n_files }} files, downloaded politely and never scraped. Every receipt names the file, its cryptographic fingerprint and its trade date. The one exception is the risk-free rate, which is not option data: it is typed in by hand from the Reserve Bank of India's auction press releases, the {{ c.tbill }} T-bill cut-off yield. Each build uses the latest rate published by {{ c.cutoff }} IST that evening, never a later one.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="RBI T-bill rates used">
+      <table><thead><tr><th>Auction</th><th class="n">Cut-off yield</th><th>Receipt</th></tr></thead><tbody>
+      {% for r in rates %}<tr><td>{{ r.auction }}</td><td class="n">{{ r.rate }}</td><td><a href="{{ r.url }}" rel="noopener">RBI press release</a></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <p>Correction: the first build used one stale seed rate, {{ c.seed_rate }}, for every date. The table reaches {{ c.last_rate }}, so that rate was up to about {{ c.gap_bp }} bp too low by December. Every edition was rebuilt on the dated table.</p>
   </section>
-  <section aria-labelledby="h-advice">
+<section aria-labelledby="h-advice">
     <h2 id="h-advice">Not Investment Advice</h2>
     <p>This paper describes published closing prices. It does not predict, recommend, or offer to buy or sell anything, and nothing in it is investment advice.</p>
   </section>

@@ -203,19 +203,30 @@ CUT = datetime(2026, 12, 9, 18, tzinfo=IST)
 
 
 def test_rate_latest_published_row_wins(tmp_path: Path) -> None:
-    p = _rates(tmp_path, "6.00,t,2026-12-01,2026-12-02T09:00:00+05:30,u,later")
+    p = _rates(tmp_path, "2026-12-01,2026-12-02T09:00:00+05:30,6.00,t,u")
     assert load_rate(p, CUT)[0] == pytest.approx(0.06)
-    assert load_rate(p, datetime(2026, 12, 1, 18, tzinfo=IST))[0] == pytest.approx(0.0545)
+    assert load_rate(p, datetime(2026, 12, 1, 18, tzinfo=IST))[0] == pytest.approx(0.065288)
+
+
+def test_rate_table_is_point_in_time_on_the_auction_boundary(tmp_path: Path) -> None:
+    """G0: a 2026-10-13 build uses the 10-07 print (6.0999); 10-14 uses 10-14's (6.2896)."""
+    p = _rates(tmp_path)
+    r13, row13 = load_rate(p, build_cutoff(date(2026, 10, 13)))
+    r14, row14 = load_rate(p, build_cutoff(date(2026, 10, 14)))
+    assert r13 == pytest.approx(0.060999) and row13["auction_date"] == "2026-10-07"
+    assert r14 == pytest.approx(0.062896) and row14["auction_date"] == "2026-10-14"
+    just_before = datetime(2026, 10, 14, 17, 59, tzinfo=IST)
+    assert load_rate(p, just_before)[0] == pytest.approx(0.060999)
 
 
 def test_rate_fails_loudly(tmp_path: Path) -> None:
     p = _rates(tmp_path)
     with pytest.raises(RateError, match="no rate"):
-        load_rate(p, datetime(2026, 6, 24, 18, tzinfo=IST))  # before the seed row was public
+        load_rate(p, datetime(2026, 6, 24, 17, 59, tzinfo=IST))  # before the first row was public
     with pytest.raises(ValueError):
         load_rate(p, datetime(2026, 12, 9, 18))
     with open(p, "a", encoding="utf-8") as fh:
-        fh.write("7.0,t,2026-12-01,2026-12-02T09:00:00+05:30,u,edited after manifest\n")
+        fh.write("2026-12-01,2026-12-02T09:00:00+05:30,7.0,t,u\n")
     with pytest.raises(RateError, match="manifest"):
         load_rate(p, CUT)
     with pytest.raises(RateError, match="missing"):
@@ -229,10 +240,10 @@ def test_planted_future_rate_never_leaks(raw_dir: Path, tmp_path: Path) -> None:
     s1 = surface_for(tmp_path, d, build_cutoff(d), ST)
     out1 = save_surface(s1, tmp_path / "a")
     # one second after the cutoff, with an absurd rate
-    _rates(tmp_path, "50.00,planted,2026-12-09,2026-12-09T18:00:01+05:30,u,leak")
+    _rates(tmp_path, "2026-12-09,2026-12-09T18:00:01+05:30,50.00,planted,u")
     s2 = surface_for(tmp_path, d, build_cutoff(d), ST)
     out2 = save_surface(s2, tmp_path / "b")
-    assert s2.r == pytest.approx(0.0545)
+    assert s2.r == pytest.approx(0.065288)
     for f in sorted(out1.iterdir()):
         a, c = f.read_bytes(), (out2 / f.name).read_bytes()
         if f.name != "surface.json":

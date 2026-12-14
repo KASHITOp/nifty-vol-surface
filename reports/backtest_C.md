@@ -214,3 +214,12 @@ Per-date surfaces `data/store/surface/<date>/quotes.parquet`, each built from th
 - Only under B3: 2026-12-02 23000PE (2026-12-15) and 2026-12-07 23000PE (2026-12-22).
 
 Comparison file: `data/C_addendum_events.csv`. The C outcome analysis was not rerun on the B3 surfaces. The event count is the same and still far below the pre-registered minimum of 10, so the "not shown" verdict could not change either way.
+
+
+## Rates addendum (2026-12-15, after G0). Original results and verdict above are unchanged
+
+**Labelled robustness, not a new verdict.** G0 replaced the single stale seed rate (5.45% for every date) with the dated RBI 182-day T-bill table in `data/rates/rates.csv` (5.47% to 6.53%, up to 108 bp higher, all rows public by 18:00 IST on their auction day). The same pre-registered script was rerun unchanged on the 88 rebuilt surfaces; its output is kept in `baselines/post_G0/robustness/backtest_C_G0rates.md` (and `_obs_G0rates.csv`).
+
+**Does the event set change?** No, relative to B3: 6 raw flags and 5 deduped events, the same five contracts as the B3 addendum above (2026-10-27 20400PE, 2026-11-30 30000CE, 2026-12-01 28700CE, 2026-12-02 23000PE, 2026-12-07 23000PE). Against the original C set, the two C-only events (12-04 23000PE, 12-07 28700CE) are still absent and the two B3-only events are still present. r_t on the shared events moves by at most 0.12 vol pts (28700CE on 12-01: 2.900 to 2.779).
+
+**Do the headline numbers change?** The verdict does not: **not shown**. The event count is 5, below the pre-registered minimum of 10, so no change in rates could move it. The point estimates do move (e.g. the h=1 event-minus-near-miss difference is 0.426 [-0.502, 1.129] vol pts against 0.328 [-0.231, 0.968] in the original; events with an h=1 outcome 3 against 5, because the event set differs as above) and, as in the original, they carry no evidential weight at this sample size.

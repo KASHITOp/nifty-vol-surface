@@ -1171,7 +1171,47 @@ def corrections_ctx(root: Path, days: list[Day], b: Book, st: config.Settings) -
             "files",
         ),
     }
-    return {"c": c}
+    rows = rate_rows(root, days)
+    rsrc = [fsrc(root, "data/rates/rates.csv", f"{rows[0]['auction']}..{rows[-1]['auction']}")]
+    c["tbill"] = b.n(
+        "182-day", "str", rsrc, "tenor of the T-bill whose cut-off yield is the rate", ""
+    )
+    c["seed_rate"] = b.n(
+        "5.45%", "str", dec, "the single seed rate every build used before G0 (D-09, D-22)", ""
+    )
+    c["last_rate"] = b.n(
+        f"{float(rows[-1]['pct']):.2f}%", "str", rsrc, "latest cut-off yield in the table", ""
+    )
+    gap_bp = round(100 * (max(float(r["pct"]) for r in rows) - 5.45))
+    c["gap_bp"] = b.n(
+        gap_bp, "int", rsrc + dec, "highest table yield minus the 5.45% seed rate", "bp"
+    )
+    table = [
+        {
+            "auction": b.n(
+                date.fromisoformat(r["auction"]), "date", rsrc, "auction date of the T-bill"
+            ),
+            "rate": b.n(f"{float(r['pct']):.4f}%", "str", rsrc, "cut-off yield, RBI press release"),
+            "url": r["url"],
+        }
+        for r in rows
+    ]
+    return {"c": c, "rates": table}
+
+
+def rate_rows(root: Path, days: list[Day]) -> list[dict[str, str]]:
+    """Dated RBI rates (G0), only rows public by the last built date's 18:00 IST cutoff."""
+    import csv
+
+    cut = datetime.combine(days[-1].d, config.AVAILABLE_AT_TIME, tzinfo=config.IST)
+    with open(root / "data" / "rates" / "rates.csv", newline="", encoding="utf-8") as fh:
+        rows = [
+            r for r in csv.DictReader(fh) if datetime.fromisoformat(r["published_at_ist"]) <= cut
+        ]
+    return [
+        {"auction": r["auction_date"], "pct": r["rate_pct"], "url": r["source_url"]}
+        for r in sorted(rows, key=lambda r: r["published_at_ist"])
+    ]
 
 
 # ---------- build ----------

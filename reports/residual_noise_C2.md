@@ -188,3 +188,10 @@ Per-date surfaces `data/store/surface/<date>/quotes.parquet`, each built from on
 | 2026-12-07 | BhavCopy_NSE_FO_0_0_0_20261207_F_0000.csv.zip | 9c674de47571fc42b412d0f41bb435a1fb7063c2f9e2f7d5d04deeb20ec6ae9c |
 | 2026-12-08 | BhavCopy_NSE_FO_0_0_0_20261208_F_0000.csv.zip | f1c37201b3c73c3dae8b7e934ddfc8bc9b5894b5fe814064c700e980da20954b |
 | 2026-12-09 | BhavCopy_NSE_FO_0_0_0_20261209_F_0000.csv.zip | 3203f6bb4abe64073d1ce01f2575bb5f46f21946adb0fb57517a82a503e169e0 |
+
+
+## Rates addendum (2026-12-15, after G0). Original results above are unchanged
+
+**Labelled robustness, not a new verdict.** G0 replaced the single stale seed rate (5.45%) with the dated RBI 182-day T-bill table (5.47% to 6.53%). The same pre-registered script was rerun unchanged on the 88 rebuilt surfaces (`baselines/post_G0/robustness/residual_noise_C2_G0rates.md`).
+
+**Headline numbers:** unchanged in every conclusion. H1 is supported in the same 3 of 5 bins and not supported overall; H2 is supported in the same 2 of 5 bins (the 1 to 2 vol pt bin still rests on one thin-strike observation). Share of a residual gone by the next close: 29% [24%, 35%] (n=5040) for 0.25 to 0.5 vol pt residuals (original 29%, n=5019), 34% [29%, 40%] (n=984) for 0.5 to 1 (original 34%, n=987), 22% [11%, 34%] (n=84) for 1 to 2 (identical). Universe 40678 quote-days against 40679. The only visible change is in the unsupported [0, 0.25) bin, whose mean fraction is ill-defined because dividing by a tiny residual explodes (0.381 originally, 1.622 now, both with intervals spanning 0).

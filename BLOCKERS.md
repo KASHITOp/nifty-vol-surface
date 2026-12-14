@@ -9,14 +9,9 @@ If the archive starts blocking later: download
 in a browser, drop it into `data/raw/`, then run `uv run volsurface ingest`. Manually placed
 files are registered in the manifest with their sha256 and are never re-downloaded.
 
-## B-01 (open): rates.csv needs more RBI rows — user to approve source + supply rows
+## B-01 (CLOSED 2026-12-15 by G0)
 
-`data/rates/rates.csv` holds one row only: the 5.45% 182-day T-bill (auction 2026-06-24),
-published_at set conservatively to 2026-06-25 09:00 IST because the exact RBI release time
-was not verified. Every build uses this row. The run was offline and told not to fetch RBI
-data or add rates from memory. Needed from you: approve a source (e.g. RBI weekly auction
-results) and supply rows with their real publication datetimes; run `volsurface ingest` to
-refresh the manifest sha256.
+Resolved by user decision (D-64): rates are a hand-entered RBI table, a documented exception to the NSE-only rule. `data/rates/rates.csv` now has nine RBI 182-day T-bill rows with press-release receipts (D-65); all 88 dates rebuilt; effect in `reports/rates_G0.md`.
 
 ## B-02 (CLOSED 2026-12-13 by B3)
 

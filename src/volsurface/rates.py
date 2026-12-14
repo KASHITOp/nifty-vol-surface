@@ -1,6 +1,6 @@
 """Point-in-time discount rates (A2, D-22).
 
-data/rates/rates.csv: rate_pct, instrument, auction_date, published_at_ist, source_url, notes.
+data/rates/rates.csv: auction_date, published_at_ist, rate_pct, instrument, source_url.
 A build sees only rows with published_at_ist <= its cutoff; none -> RateError (no default).
 """
 

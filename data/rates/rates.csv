@@ -1,2 +1,10 @@
-rate_pct,instrument,auction_date,published_at_ist,source_url,notes
-5.45,182-day T-bill cut-off implicit yield,2026-06-24,2026-06-25T09:00:00+05:30,https://www.rbi.org.in/SCRIPTs/BS_ViewBulletin.aspx?Id=24407,"Seed row (D-09). Exact RBI release time not verified; published_at set conservatively to next day 09:00 IST. Value 5.45 = the 5.4499 cut-off rounded as in D-09 (the rate used before A2). Used as a continuously compounded rate (rate_pct/100)."
+auction_date,published_at_ist,rate_pct,instrument,source_url
+2026-06-24,2026-06-24T18:00+05:30,5.4499,GOI 182-day T-bill cut-off YTM,https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63005
+2026-07-01,2026-07-01T18:00+05:30,5.4702,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63062
+2026-08-05,2026-08-05T18:00+05:30,5.5501,GOI 182-day T-bill cut-off YTM,https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63291
+2026-09-09,2026-09-09T18:00+05:30,5.6174,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63554
+2026-09-30,2026-09-30T18:00+05:30,5.9601,GOI 182-day T-bill cut-off YTM,https://www.rbi.org.in/SCRIPTs/BS_PressReleaseDisplay.aspx?prid=63696
+2026-10-07,2026-10-07T18:00+05:30,6.0999,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/scriptS/BS_PressReleaseDisplay.aspx?prid=63747
+2026-10-14,2026-10-14T18:00+05:30,6.2896,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63804
+2026-11-18,2026-11-18T18:00+05:30,6.5300,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/scripts/FS_PressRelease.aspx?fn=2757&prid=63995
+2026-11-25,2026-11-25T18:00+05:30,6.5288,GOI 182-day T-bill cut-off YTM,https://rbi.org.in/scripts/FS_PressRelease.aspx?fn=2757&prid=64040
