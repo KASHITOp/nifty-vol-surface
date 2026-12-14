@@ -39,6 +39,13 @@
       <p>Study results are printed in the latest edition only. Printing them here would quote the future.</p>
       {% endif %}
     </section>
+    {% if tonight %}
+    <section class="box tonight">
+      <h2>Tonight's Smile</h2>
+      <p class="small">{{ tonight.expiry }} expiry, {{ tonight.n }} quotes, at the money {{ tonight.atm }} vol pts.</p>
+      <figure>{{ tonight.svg }}<figcaption>Dots: market closes. Line: the raw fit. {{ tonight.rcpt }}</figcaption></figure>
+    </section>
+    {% endif %}
   </aside>
 </div>
 {% endblock %}

@@ -318,7 +318,10 @@ def surface_violations(fig: dict[str, object], slices: list[dict[str, object]]) 
     """Every vertex inside the quoted range of the expiry at its y; every mesh strip between
     exactly two adjacent expiries and inside BOTH ranges; no NaN."""
     rng = {
-        round(s["T"] * 365, 1): s["k_range"]  # type: ignore[operator, index]
+        round(s["T"] * 365, 1): (  # standardized: ln(K/F)/sqrt(T), the 3D plot's x
+            s["k_range"][0] / s["T"] ** 0.5,  # type: ignore[operator, index]
+            s["k_range"][1] / s["T"] ** 0.5,  # type: ignore[operator, index]
+        )
         for s in slices
         if s.get("status", "fitted") == "fitted"
     }
@@ -375,8 +378,8 @@ def test_surface_checker_catches_a_vertex_outside_range() -> None:
     fig = surface_fig(fit, False)
     assert surface_violations(fig, [s, s2]) == []
     mesh = next(t for t in fig["data"] if t["type"] == "surface")
-    assert mesh["x"][0] == -0.05 and mesh["x"][-1] == 0.1  # the common interval only
-    mesh["x"][-1] = 0.2  # stretch past the short expiry's quote
+    assert mesh["x"][0] == -0.1118 and mesh["x"][-1] == 0.3162  # the common interval, in z
+    mesh["x"][-1] = 0.5  # stretch past the short expiry's quote
     assert surface_violations(fig, [s, s2])
 
 

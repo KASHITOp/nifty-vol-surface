@@ -19,6 +19,10 @@ but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual
 
 ## Run 5 status: E2, The Daily Smile frontend
 
+**E4 (committed)**: 3D surface across in ln(K/F)/sqrt(T) (D-58, geometry test passes in z) and a
+"Tonight's Smile" box on the front page (D-59). Screenshots: `uv run python scripts/shots_E3.py`
+(front, smile, blotter at 1440 and 390, 2026-12-09 and 2026-08-03).
+
 **E3 (committed)**: frontend fix pass (D-53..D-57). 3D surface as ribbons plus common-interval
 strips, static wireframe at 600 px and under; mobile nav wraps, tables become cards; stat boxes
 read level, meaning, change; precision table in DESIGN.md; 3-5 headline variants per rule with no

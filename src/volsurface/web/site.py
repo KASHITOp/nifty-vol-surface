@@ -256,43 +256,53 @@ def _inside(lo: float, hi: float, n: int) -> np.ndarray:
 
 
 def surface_fig(fitted: list[tuple[dict[str, Any], SVIParams]], repaired: bool) -> dict[str, Any]:
-    """3D surface as one ribbon per expiry over ITS OWN quoted ln(K/F) range, joined by a mesh
-    only over the interval quoted by BOTH neighbours. Nothing is interpolated across a gap and no
-    vertex lies outside the quoted range of the expiry it belongs to (E3, tests/test_site.py)."""
+    """3D surface as one ribbon per expiry over ITS OWN quoted range, joined by a mesh only over
+    the interval quoted by BOTH neighbours. Nothing is interpolated across a gap and no vertex
+    lies outside the quoted range of the expiry it belongs to (E3, tests/test_site.py).
+    Across: standardized moneyness z = ln(K/F)/sqrt(T) (E4), a display transform only; the fits
+    and ranges stay in ln(K/F) and are divided by sqrt(T) here."""
     fitted = sorted(fitted, key=lambda sp: sp[0]["T"])
     top = ACCENT if repaired else INK
     name = LABEL if repaired else "Raw SVI fit"
     meta = "repaired" if repaired else "raw"
     days = [round(s["T"] * 365, 1) for s, _ in fitted]
     data: list[dict[str, Any]] = []
-    for (s, p), d in zip(fitted, days, strict=True):
-        k = _inside(s["k_range"][0], s["k_range"][1], 80)
+    zr = [
+        (s["k_range"][0] / math.sqrt(s["T"]), s["k_range"][1] / math.sqrt(s["T"]))
+        for s, _ in fitted
+    ]
+    for (s, p), d, (z0, z1) in zip(fitted, days, zr, strict=True):
+        z = _inside(z0, z1, 80)
         data.append(
             {
                 "type": "scatter3d",
                 "mode": "lines",
-                "x": _r(k),
-                "y": [d] * len(k),
-                "z": _r(_iv(s, p, k), 3),
+                "x": _r(z),
+                "y": [d] * len(z),
+                "z": _r(_iv(s, p, z * math.sqrt(s["T"])), 3),
                 "line": {"color": top, "width": 5},
                 "name": name,
                 "meta": meta,
-                "hovertemplate": "ln(K/F) %{x:.3f}<br>%{y:.0f} days<br>IV %{z:.2f}<extra></extra>",
+                "hovertemplate": (
+                    "ln(K/F)/√T %{x:.2f}<br>%{y:.0f} days<br>IV %{z:.2f}<extra></extra>"
+                ),
             }
         )
     for i in range(len(fitted) - 1):
         a, b = fitted[i], fitted[i + 1]
-        lo = max(a[0]["k_range"][0], b[0]["k_range"][0])
-        hi = min(a[0]["k_range"][1], b[0]["k_range"][1])
+        lo, hi = max(zr[i][0], zr[i + 1][0]), min(zr[i][1], zr[i + 1][1])
         if not lo < hi:
             continue  # no common quoted interval: no mesh, the two ribbons stand apart
-        k = _inside(lo, hi, 40)
+        z = _inside(lo, hi, 40)
         data.append(
             {
                 "type": "surface",
-                "x": _r(k),
+                "x": _r(z),
                 "y": [days[i], days[i + 1]],
-                "z": [_r(_iv(*a, k), 3), _r(_iv(*b, k), 3)],
+                "z": [
+                    _r(_iv(a[0], a[1], z * math.sqrt(a[0]["T"])), 3),
+                    _r(_iv(b[0], b[1], z * math.sqrt(b[0]["T"])), 3),
+                ],
                 "showscale": False,
                 "colorscale": [[0, PAPER2], [1, top]],
                 "opacity": 0.9,
@@ -316,7 +326,10 @@ def surface_fig(fitted: list[tuple[dict[str, Any], SVIParams]], repaired: bool) 
         "layout": _layout(
             margin={"l": 0, "r": 0, "t": 0, "b": 0},
             scene={
-                "xaxis": {**ax, "title": {"text": ""}},
+                "xaxis": {
+                    **ax,
+                    "title": {"text": "ln(K/F)/√T", "font": {"family": SERIF, "size": 12}},
+                },
                 "yaxis": {**ax, "title": {"text": ""}},
                 "zaxis": {**ax, "title": {"text": ""}},
                 "camera": {
@@ -526,6 +539,56 @@ def meaning(kind: str, v: float | None) -> str:
     raise ValueError(kind)
 
 
+def tonight_smile(day: Day, b: Book) -> dict[str, Any] | None:
+    """The fitted expiry nearest 30 days: market dots and the raw SVI line as a small static SVG
+    (no Plotly on the front page). Numbers live in the header line, each a receipt."""
+    fitted = _fitted(day)
+    if not fitted:
+        return None
+    s, p = min(fitted, key=lambda sp: abs(sp[0]["T"] - 30 / 365))
+    q = pd.read_parquet(day.path / "quotes.parquet")
+    q = q[q["use_in_fit"] & q["iv"].notna()]
+    q = q[q["expiry"].astype(str).str[:10] == s["expiry"]]
+    k0, k1 = s["k_range"]
+    kk = np.linspace(k0, k1, 60)
+    line = _iv(s, p, kk)
+    ks, ivs = q["k"].to_numpy(float), 100 * q["iv"].to_numpy(float)
+    lo, hi = min(float(ivs.min()), float(line.min())), max(float(ivs.max()), float(line.max()))
+    pad = (hi - lo) * 0.08 or 1.0
+    lo, hi = lo - pad, hi + pad
+    w, h = 300.0, 170.0
+
+    def xy(k: float, v: float) -> tuple[float, float]:
+        return 10 + (k - k0) / (k1 - k0) * (w - 20), 8 + (1 - (v - lo) / (hi - lo)) * (h - 20)
+
+    dots = "".join(
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="2.4"/>'
+        for x, y in (xy(k, v) for k, v in zip(ks, ivs, strict=True))
+    )
+    pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (xy(k, v) for k, v in zip(kk, line, strict=True)))
+    svg = Markup(
+        f'<svg class="mini" viewBox="0 0 {w:.0f} {h:.0f}" role="img" aria-label="Market closes '
+        "as dots and the raw SVI line, implied volatility against strike, for the expiry nearest "
+        'one month, over the quoted strikes only."><path class="axis" d="M10 '
+        f'{h - 12:.0f}H{w - 10:.0f}M10 {h - 12:.0f}V6"/><g class="dots">{dots}</g>'
+        f'<polyline class="fit" points="{pts}"/></svg>'
+    )
+    src = day.src
+    return {
+        "svg": svg,
+        "expiry": b.n(date.fromisoformat(s["expiry"]), "date", src, "expiry nearest 30 days"),
+        "n": b.n(len(q), "int", src, "quotes of this expiry used in its fit", "quotes"),
+        "atm": b.n(
+            float(_iv(s, p, np.array([0.0]))[0]), "vp", src, "raw SVI IV at ln(K/F) = 0", "vol pts"
+        ),
+        "rcpt": b.rcpt(
+            src,
+            "dots: closing-price IVs of the fitted expiry nearest 30 days; line: its raw SVI fit; "
+            "drawn over the quoted strikes only; no repaired layer here",
+        ),
+    }
+
+
 def front_ctx(
     day: Day,
     prev: Day | None,
@@ -624,6 +687,7 @@ def front_ctx(
         "kicker": KICKERS[rid],
         "headline": head,
         "teaser": teaser_svg(_fitted(day)),
+        "tonight": tonight_smile(day, b),
         "study": study,
     }
 
@@ -753,7 +817,8 @@ def smile_ctx(day: Day, b: Book, root: Path, st: config.Settings) -> dict[str, A
         "raw_rcpt": b.rcpt(
             src,
             "raw SVI total variance per fitted expiry, IV = sqrt(w/T), "
-            "each expiry clipped to its quoted ln(K/F) range",
+            "each expiry clipped to its quoted ln(K/F) range; plotted across as "
+            "ln(K/F)/√T (T in years, a display transform only)",
         ),
         "rep_rcpt": b.rcpt(
             src,

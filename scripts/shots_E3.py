@@ -14,7 +14,7 @@ from playwright.sync_api import Page, sync_playwright
 SITE, OUT = Path("site"), Path("site/_shots")
 WIDTHS = {1440: 900, 390: 844}
 DATES = ("2026-12-09", "2026-08-03")
-GLOBAL = ("blotter", "archive", "corrections")
+GLOBAL = ("blotter",)
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

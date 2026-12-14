@@ -15,7 +15,7 @@
         <div class="plot plot3d" data-fig="raw3d" role="img" aria-label="Interactive 3D implied-volatility surface from the raw SVI fit: log-moneyness, days to expiry and IV in vol points, each expiry drawn only over its quoted strikes."></div>
         <script type="application/json" id="raw3d">{{ raw3d }}</script>
         <div class="static3d">{{ raw_static }}<p class="small"><a href="#h-surface">Turn it on a bigger screen</a></p></div>
-        <figcaption>The market fit, as fitted. Across: ln(K/F). Back: days to expiry. Up: IV in vol points. Drag to turn it; each expiry is a line over its own quoted strikes, joined only where neighbours both quoted. {{ raw_rcpt }}</figcaption>
+        <figcaption>The market fit, as fitted. Across: ln(K/F)/√T. Back: days to expiry. Up: IV in vol points. Drag to turn it; each expiry is a line over its own quoted strikes, joined only where neighbours both quoted. {{ raw_rcpt }}</figcaption>
       </figure>
       {% if rep3d %}
       <figure class="panel repaired" id="rep-panel" hidden>
