@@ -5,9 +5,11 @@ predicts. Inputs are public by both dates' 18:00 IST (the previous date is earli
 
 from __future__ import annotations
 
+import hashlib
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -101,54 +103,174 @@ def _flips(c: Ctx) -> bool:
     return _le(c.cur.slope, -1e-12) and s0 is not None and s0 >= 0
 
 
-# (id, rule, headline). First match wins; {d_atm} / {d_atm_abs} are filled with receipts.
-RULES: list[tuple[str, Callable[[Ctx], bool], str]] = [
-    ("FIRST_EDITION", lambda c: c.prev is None, "First Edition: The Smile Sits for Its Portrait"),
-    ("THIN_PAPER", lambda c: c.cur.atm30 is None, "Thin Paper: Too Few Expiries to Read the Month"),
+# (id, rule, 3-5 headline variants). First match wins; {d_atm_abs} is filled with a receipt.
+RULES: list[tuple[str, Callable[[Ctx], bool], tuple[str, ...]]] = [
+    (
+        "FIRST_EDITION",
+        lambda c: c.prev is None,
+        (
+            "First Edition: The Smile Sits for Its Portrait",
+            "First Edition: The Smile Clears Its Throat",
+            "First Edition: A Smile Is Printed, and the Paper Begins",
+        ),
+    ),
+    (
+        "THIN_PAPER",
+        lambda c: c.cur.atm30 is None,
+        (
+            "Thin Paper: Too Few Expiries to Read the Month",
+            "Short Paper: The Month Goes Unread",
+            "Thin Evening: Not Enough Expiries to Print a Month",
+        ),
+    ),
     (
         "VOL_JUMPS",
         lambda c: _ge(c.d_atm, c.st.hl_big_move),
-        "Vol Jumps {d_atm_abs} Points in a Session",
+        (
+            "Vol Jumps {d_atm_abs} Points in a Session",
+            "The Month Reprices Up {d_atm_abs} Points",
+            "Implied Vol Leaps {d_atm_abs} Points; the Smile Takes Note",
+            "Month-Ahead Vol Climbs {d_atm_abs} Points in One Sitting",
+        ),
     ),
     (
         "VOL_SHEDS",
         lambda c: _le(c.d_atm, -c.st.hl_big_move),
-        "Vol Sheds {d_atm_abs} Points in a Session",
+        (
+            "Vol Sheds {d_atm_abs} Points in a Session",
+            "The Month Reprices Down {d_atm_abs} Points",
+            "Implied Vol Drops {d_atm_abs} Points; the Smile Exhales",
+            "Month-Ahead Vol Falls {d_atm_abs} Points in One Sitting",
+        ),
     ),
-    ("CURVE_FLIPS", _flips, "Term Structure Turns Upside Down"),
-    ("PUTS_PAY_UP", lambda c: _le(c.d_rr, -c.st.hl_skew_move), "Puts Pay Up Again"),
+    (
+        "CURVE_FLIPS",
+        _flips,
+        (
+            "Term Structure Turns Upside Down",
+            "Curve Flips: The Near Month Now Costs More",
+            "Term Structure Inverts Overnight",
+        ),
+    ),
+    (
+        "PUTS_PAY_UP",
+        lambda c: _le(c.d_rr, -c.st.hl_skew_move),
+        (
+            "Puts Pay Up Again",
+            "Downside Insurance Gets Pricier",
+            "Skew Steepens; Puts Move Up the Menu",
+            "Puts Cost More; Calls Keep Their Peace",
+        ),
+    ),
     (
         "CALLS_CATCH_UP",
         lambda c: _ge(c.d_rr, c.st.hl_skew_move),
-        "Calls Catch Up; Skew Relaxes a Notch",
+        (
+            "Calls Catch Up; Skew Relaxes a Notch",
+            "Skew Eases as Calls Gain Ground",
+            "The Upside Gets Its Turn at the Counter",
+            "Puts Shed a Little Premium; Calls Pick It Up",
+        ),
     ),
     (
         "FLATTENS",
         lambda c: _le(c.d_slope, -c.st.hl_slope_move),
-        "Term Structure Flattens; Nobody Panics",
+        (
+            "Term Structure Flattens; Nobody Panics",
+            "The Curve Lies Down a Little",
+            "The Long End Closes On the Near Month",
+        ),
     ),
     (
         "STEEPENS",
         lambda c: _ge(c.d_slope, c.st.hl_slope_move),
-        "Term Structure Steepens; The Long End Leans Back",
+        (
+            "Term Structure Steepens; The Long End Leans Back",
+            "The Curve Tilts Upward",
+            "The Long End Pulls Away From the Near Month",
+        ),
     ),
-    ("VOL_EDGES_UP", lambda c: _ge(c.d_atm, c.st.hl_move), "Vol Edges Up {d_atm_abs} Points"),
-    ("VOL_EASES", lambda c: _le(c.d_atm, -c.st.hl_move), "Vol Eases {d_atm_abs} Points"),
+    (
+        "VOL_EDGES_UP",
+        lambda c: _ge(c.d_atm, c.st.hl_move),
+        (
+            "Vol Edges Up {d_atm_abs} Points",
+            "Month-Ahead Vol Nudges Up {d_atm_abs} Points",
+            "Implied Vol Creeps Higher by {d_atm_abs} Points",
+        ),
+    ),
+    (
+        "VOL_EASES",
+        lambda c: _le(c.d_atm, -c.st.hl_move),
+        (
+            "Vol Eases {d_atm_abs} Points",
+            "Month-Ahead Vol Drifts Down {d_atm_abs} Points",
+            "Implied Vol Slips {d_atm_abs} Points",
+        ),
+    ),
     (
         "CURVE_STAYS_FLIPPED",
         lambda c: _le(c.cur.slope, -1e-12),
-        "Curve Still Upside Down; Near Month Keeps the Premium",
+        (
+            "Curve Still Upside Down; Near Month Keeps the Premium",
+            "Inversion Persists: The Near Month Still Costs More",
+            "The Upside-Down Curve Holds",
+        ),
     ),
-    ("BUSY_BLOTTER", lambda c: c.cur.n_arb >= c.st.hl_busy_blotter, "Busy Night at the Blotter"),
-    ("OFF_THE_CURVE", lambda c: c.cur.n_mis >= 1, "Strikes Wander Off the Curve"),
+    (
+        "BUSY_BLOTTER",
+        lambda c: c.cur.n_arb >= c.st.hl_busy_blotter,
+        (
+            "Busy Night at the Blotter",
+            "The Blotter Fills Up",
+            "The Arbitrage Police Work Late",
+        ),
+    ),
+    (
+        "OFF_THE_CURVE",
+        lambda c: c.cur.n_mis >= 1,
+        (
+            "Strikes Wander Off the Curve",
+            "A Strike Strays From the Smile",
+            "Off the Curve: A Close Disagrees With the Fit",
+        ),
+    ),
     (
         "WINGS_WARNED",
         lambda c: c.cur.n_wing >= c.st.hl_wing_crowd,
-        "Wings Extrapolated, Warnings Issued",
+        (
+            "Wings Extrapolated, Warnings Issued",
+            "Wings Run Past the Quotes; Warnings Issued",
+            "The Far Wings Go Unquoted and Unsupervised",
+        ),
     ),
-    ("NOTHING_MOVES", _steady, "Smile Unchanged to Two Decimals"),
-    ("QUIET_BLOTTER", lambda c: c.cur.n_arb == 0, "Quiet Day at the Blotter"),
-    ("SMILE_HOLDS", lambda c: True, "Smile Holds Its Shape"),
+    (
+        "NOTHING_MOVES",
+        _steady,
+        (
+            "Smile Unchanged to Two Decimals",
+            "The Smile Barely Stirs",
+            "Nothing Moves, and We Printed It Anyway",
+        ),
+    ),
+    (
+        "QUIET_BLOTTER",
+        lambda c: c.cur.n_arb == 0,
+        (
+            "Quiet Day at the Blotter",
+            "Blotter Empty; the Police Take Tea",
+            "Nothing to Charge Tonight",
+        ),
+    ),
+    (
+        "SMILE_HOLDS",
+        lambda c: True,
+        (
+            "Smile Holds Its Shape",
+            "The Smile Keeps Its Shape",
+            "Same Smile, Slightly Different Evening",
+        ),
+    ),
 ]
 
 KICKERS = {
@@ -173,10 +295,27 @@ KICKERS = {
 }
 
 
-def pick(cur: Metrics, prev: Metrics | None, st: Settings) -> tuple[str, str]:
-    """(rule id, headline template) for the first rule that holds."""
+def pick(cur: Metrics, prev: Metrics | None, st: Settings) -> tuple[str, tuple[str, ...]]:
+    """(rule id, headline variants) for the first rule that holds."""
     c = Ctx(cur, prev, st)
-    for rid, rule, text in RULES:
+    for rid, rule, variants in RULES:
         if rule(c):
-            return rid, text
+            return rid, variants
     raise AssertionError("SMILE_HOLDS always holds")
+
+
+def variant(rid: str, variants: tuple[str, ...], d: date, prev_text: str | None) -> str:
+    """Deterministic choice: sha256(trade date, rule) picks the variant; if that repeats the
+    previous edition's headline, the next variant is taken. Same input, same headline, forever."""
+    i = int.from_bytes(hashlib.sha256(f"{d.isoformat()}|{rid}".encode()).digest()[:4], "big")
+    k = i % len(variants)
+    return variants[(k + 1) % len(variants)] if variants[k] == prev_text else variants[k]
+
+
+def headlines(series: list[tuple[date, Metrics]], st: Settings) -> list[tuple[str, str]]:
+    """(rule id, headline template) for each edition in date order."""
+    out: list[tuple[str, str]] = []
+    for i, (d, m) in enumerate(series):
+        rid, vs = pick(m, series[i - 1][1] if i else None, st)
+        out.append((rid, variant(rid, vs, d, out[-1][1] if out else None)))
+    return out

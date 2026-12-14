@@ -16,3 +16,25 @@ raw-vs-repaired test: restored: exit 0: .                                       
 - archive: headlines printed "Vol Jumps +1.10" with a sign; jump/edge sizes are now unsigned, and the series axis titles are shortened (they ran past the plot).
 - corrections: "On Wed 9 Dec 2026, the evening of the correction" was wrong (the correction used the 9 Dec file); reworded. Hypothesis sentence reworded.
 - all pages, both widths: 0 px horizontal overflow, 0 JS errors. Front page first load 205 KB (no Plotly on the front).
+
+=== E3 check demos, 2026-12-14T06:37:25 ===
+3D range test: guard broken (src/volsurface/web/site.py): exit 1: FAILED tests/test_site.py::test_3d_surface_has_no_vertex_outside_quoted_ranges
+3D range test: restored: exit 0: .                                                                        [100%]
+headline variety test: guard broken (src/volsurface/web/headline.py): exit 1: FAILED tests/test_site.py::test_no_headline_repeats_on_consecutive_editions
+headline variety test: restored: exit 0: .                                                                        [100%]
+meaning test: guard broken (src/volsurface/web/site.py): exit 1: FAILED tests/test_site.py::test_meaning_depends_on_the_level_not_the_change
+meaning test: restored: exit 0: .                                                                        [100%]
+layout test (390): guard broken (src/volsurface/web/static/site.js): exit 0: ..                                                                       [100%]
+layout test (390): restored: exit 0: ..                                                                       [100%]
+layout test (390): guard broken (site.js: js-cards class removed, tables overflow): exit 1: ['FAILED tests/test_site.py::test_no_clipped_element_and_nav_reachable[390] - A...']
+layout test (390): restored: exit 0: []
+
+=== E3 screenshot fixes ===
+(The "layout test (390)" entry above with exit 0 was inconclusive: the first version let overflowing tables hide in labelled scroll containers. The test now also fails when a table scrolls at 640 px and under; the entry after it shows it failing, then passing when restored.)
+- smile 1440/390: 3D spikes gone (ribbons + common-interval strips); empty band above the plot removed by a closer camera and a shorter plot; the z tick labels no longer collide with the days labels (camera moved to the other corner).
+- smile 390: wireframe replaces the 3D plot, with "Turn it on a bigger screen".
+- nav 390: three rows -> two (smaller padding and tracking).
+- tables 390: stacked cards; first version put each multi-part cell in a grid (the Too Thin to Print text broke into columns), changed to inline label + value.
+- tables 390: the hidden header row still measured wider than the screen; its cells are now 1 px.
+- stat boxes: level, meaning, then change on its own line.
+- blotter: depth column and note; wing table gained slope, Lee bound, excess.

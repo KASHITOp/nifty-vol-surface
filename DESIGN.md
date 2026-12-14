@@ -87,6 +87,22 @@ SVG drawn by the site builder from the same raw fit. Other pages load it on dema
 | sha256 | first 10 hex characters, with a copy button for the full hash | `4caeaccc0e…` |
 | CIs | `value [lo, hi]` in the same unit | `0.29 [0.24, 0.35]` |
 
+**Precision rule (E3): no value is displayed with more precision than it carries.**
+
+| quantity | shown as | why |
+|---|---|---|
+| IV, fit, RR, slope, their changes | 2 dp, vol points | closes are rounded to 0.05 rupees; 2 dp of a vol point is already below that noise (C2) |
+| wing slope, Lee bound, excess | 2 dp, unitless | the fitted slope is a ratio of two fitted parameters; the bound is exactly 2.00 |
+| ln(K/F) | 3 dp | a strike step is about 0.002 in log-moneyness |
+| butterfly / calendar depth | 4 significant figures, no exponent | magnitudes span 1e-5 to 1e-1, so fixed decimals would either hide or over-state |
+| strikes, counts | integer | exact |
+| shares and CIs | whole percent | bootstrap width is several points |
+
+Level and change read apart (E3): a stat box prints the LEVEL, then what the level means (the
+words depend on the level's sign only: risk reversal below zero reads "puts richer than calls",
+slope at or above zero "upward-sloping (not inverted)"), then the change on its own line. The
+first edition prints "first edition, no prior close", never a bare dash.
+
 ## 6. Receipts (the brand)
 
 Every number is rendered from a site-data object `{value, unit, src: [{file, sha256,
@@ -115,6 +131,11 @@ surface and the previous built date (both public by 18:00 IST of the date):
   (butterfly + calendar + PINNED Lee), wing warnings, and mispricing flags.
 - If 30 or 90 days is not bracketed by fitted expiries, that metric is unavailable and the rules
   that need it do not fire.
+
+**Variants (E3).** Each rule has 3 to 5 headlines in one voice. `sha256(trade date | rule id)`
+picks the variant; if that equals the previous edition's headline, the next variant is taken. Same
+input, same headline, forever. The table below lists the first variant; all of them are in
+`headline.py`.
 
 Thresholds live in `volsurface.toml [headline]` (vol points): `big_move = 1.0`, `move = 0.4`,
 `skew_move = 0.3`, `slope_move = 0.3`, `steady = 0.1`, `busy_blotter = 3`, `wing_crowd = 3`.
@@ -154,6 +175,17 @@ Receipts** (methodology and the D-17 settle-vs-close story); **Back Issues** (ar
 desk prints the track record plainly: *Mispricing flags: 5 in 88 days. Backtest verdict: not
 shown.* REPAIRED values are always shown next to raw ones, labelled **REPAIRED — not market
 data**, in the accent colour, and never alone.
+
+**Ears (E3).** Either side of the masthead, in italic display type in a thin box: left *Price:
+free / Advice: none*, right *Forecast: we don't*. They carry no numbers. On a phone they sit
+side by side under the masthead. Other new copy: the front-page meaning lines above, the smile
+legend *Open ring: a strike flagged off the curve. Shaded band: a butterfly-arbitrage interval.*,
+and the link *Turn it on a bigger screen* under the phone wireframe. Humour stays out of numbers.
+
+**3D surface (E3).** One ribbon per fitted expiry over its own quoted ln(K/F) range; a mesh strip
+joins two neighbouring expiries only over the interval both quoted. Nothing is drawn across a gap.
+At 600 px and under, the static wireframe (same rule: a cell needs all four corners quoted)
+replaces the 3D plot. Tables at 640 px and under become one record card per row.
 
 ## 9. Accessibility and motion
 

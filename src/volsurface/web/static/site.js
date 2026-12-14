@@ -81,10 +81,6 @@
   function draw(el) {
     var fig = JSON.parse(document.getElementById(el.getAttribute("data-fig")).textContent);
     plotly().then(function () {
-      var cam = fig.layout.scene && fig.layout.scene.camera;
-      if (cam && window.innerWidth < 640) { // narrow screens: step the camera back so the wings fit
-        ["x", "y", "z"].forEach(function (k) { cam.eye[k] *= 1.45; });
-      }
       window.Plotly.newPlot(el, fig.data, fig.layout, { displayModeBar: false, displaylogo: false, responsive: true });
     });
   }
@@ -95,6 +91,15 @@
     }, { rootMargin: "300px" });
     plots.forEach(function (p) { io.observe(p); });
   }
+
+  // Narrow screens show each table row as a card; the labels are the column headings.
+  document.querySelectorAll("table").forEach(function (tb) {
+    var heads = Array.prototype.map.call(tb.querySelectorAll("thead th"), function (h) { return h.textContent.trim(); });
+    tb.querySelectorAll("tbody tr").forEach(function (r) {
+      Array.prototype.forEach.call(r.children, function (c, i) { c.setAttribute("data-label", heads[i] || ""); });
+    });
+  });
+  document.documentElement.classList.add("js-cards");
 
   var t = document.querySelector(".toggle[aria-controls]");
   if (t) {

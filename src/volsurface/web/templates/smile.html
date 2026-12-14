@@ -14,13 +14,15 @@
       <figure class="panel raw">
         <div class="plot plot3d" data-fig="raw3d" role="img" aria-label="Interactive 3D implied-volatility surface from the raw SVI fit: log-moneyness, days to expiry and IV in vol points, each expiry drawn only over its quoted strikes."></div>
         <script type="application/json" id="raw3d">{{ raw3d }}</script>
-        <figcaption>The market fit, as fitted. Across: ln(K/F). Back: days to expiry. Up: IV in vol points. Drag to turn it. {{ raw_rcpt }}</figcaption>
+        <div class="static3d">{{ raw_static }}<p class="small"><a href="#h-surface">Turn it on a bigger screen</a></p></div>
+        <figcaption>The market fit, as fitted. Across: ln(K/F). Back: days to expiry. Up: IV in vol points. Drag to turn it; each expiry is a line over its own quoted strikes, joined only where neighbours both quoted. {{ raw_rcpt }}</figcaption>
       </figure>
       {% if rep3d %}
       <figure class="panel repaired" id="rep-panel" hidden>
         <p class="repaired-label">{{ LABEL }}</p>
         <div class="plot plot3d" data-fig="rep3d" role="img" aria-label="{{ LABEL }}: interactive 3D surface of the SSVI repair, for comparison with the raw fit only."></div>
         <script type="application/json" id="rep3d">{{ rep3d }}</script>
+        <div class="static3d">{{ rep_static }}<p class="small"><a href="#h-surface">Turn it on a bigger screen</a></p></div>
         <figcaption>The same surface forced arbitrage-free (SSVI). Shown for comparison, never instead. {{ rep_rcpt }}</figcaption>
       </figure>
       {% endif %}
@@ -37,6 +39,7 @@
         <p class="meta">{{ s.n }} quotes · at the money {{ s.atm }} · fit error {{ s.rmse }} vol pts</p>
         <div class="plot" data-fig="{{ s.id }}" role="img" aria-label="Smile for one expiry: market IV dots, raw SVI line{% if s.has_rep %}, and the {{ LABEL }} dashed line{% endif %}, by strike."></div>
         <script type="application/json" id="{{ s.id }}">{{ s.fig }}</script>
+        {% if s.marked %}<p class="key">Open ring: a strike flagged off the curve. Shaded band: a butterfly-arbitrage interval.</p>{% endif %}
         {% if s.has_rep %}
         <p class="repaired"><span class="repaired-label">{{ LABEL }}</span>{% if s.rep %}: moved {{ s.rep.rmse }} vol pts RMSE, at most {{ s.rep.max }} at strike {{ s.rep.at }}.{% endif %}</p>
         {% endif %}

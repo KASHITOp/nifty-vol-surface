@@ -28,7 +28,7 @@ from volsurface.cli import build_cutoff
 from volsurface.rates import file_sha256
 from volsurface.repair import LABEL, SSVI
 from volsurface.svi import SVIParams
-from volsurface.web.headline import KICKERS, Metrics, metrics, pick
+from volsurface.web.headline import KICKERS, Metrics, headlines, metrics
 
 WEB = Path(__file__).parent
 INK, ACCENT, PAPER2 = "#1C1410", "#8E1F12", "#E8BFA8"
@@ -40,6 +40,12 @@ KIND = {
     "negative_variance": "Negative variance",
     "lee_wing": "Lee wing (quoted)",
 }
+
+
+def _sig(v: float, n: int) -> str:
+    """n significant figures, never in exponent form; U+2212 for the minus sign."""
+    t = np.format_float_positional(v, precision=n, unique=False, fractional=False, trim="k")
+    return t.replace("-", "\u2212")
 
 
 def _sign(v: float, nd: int = 2) -> str:
@@ -57,6 +63,8 @@ FMT: dict[str, Callable[[Any], str]] = {
     "k": lambda v: _sign(v, 3),
     "px": lambda v: f"{v:.2f}",
     "g": lambda v: f"{v:.4f}",
+    "sg4": lambda v: _sig(v, 4),
+    "ex": lambda v: _sign(v, 2),
     "sz": lambda v: f"{v:.6f}".replace("-", "\u2212"),
     "frac": lambda v: f"{v:.2f}",
     "d1": lambda v: f"{v:.1f}",
@@ -238,16 +246,61 @@ def _r(x: np.ndarray, nd: int = 4) -> list[float | None]:
     return [None if not math.isfinite(v) else round(float(v), nd) for v in x]
 
 
+def _iv(s: dict[str, Any], p: SVIParams, k: np.ndarray) -> np.ndarray:
+    return np.asarray(100 * np.sqrt(np.maximum(p.w(k), 0) / s["T"]))
+
+
+def _inside(lo: float, hi: float, n: int) -> np.ndarray:
+    """n points over [lo, hi] rounded to 4 dp, rounding inward so none leaves the interval."""
+    return np.round(np.linspace(math.ceil(lo * 1e4) / 1e4, math.floor(hi * 1e4) / 1e4, n), 4)
+
+
 def surface_fig(fitted: list[tuple[dict[str, Any], SVIParams]], repaired: bool) -> dict[str, Any]:
-    """3D IV surface on a common log-moneyness grid, each expiry clipped to its quoted range."""
-    lo = min(s["k_range"][0] for s, _ in fitted)
-    hi = max(s["k_range"][1] for s, _ in fitted)
-    kk = np.linspace(lo, hi, 121)
-    z = []
-    for s, p in fitted:
-        iv = 100 * np.sqrt(np.maximum(p.w(kk), 0) / s["T"])
-        z.append(_r(np.where((kk >= s["k_range"][0]) & (kk <= s["k_range"][1]), iv, np.nan), 3))
+    """3D surface as one ribbon per expiry over ITS OWN quoted ln(K/F) range, joined by a mesh
+    only over the interval quoted by BOTH neighbours. Nothing is interpolated across a gap and no
+    vertex lies outside the quoted range of the expiry it belongs to (E3, tests/test_site.py)."""
+    fitted = sorted(fitted, key=lambda sp: sp[0]["T"])
     top = ACCENT if repaired else INK
+    name = LABEL if repaired else "Raw SVI fit"
+    meta = "repaired" if repaired else "raw"
+    days = [round(s["T"] * 365, 1) for s, _ in fitted]
+    data: list[dict[str, Any]] = []
+    for (s, p), d in zip(fitted, days, strict=True):
+        k = _inside(s["k_range"][0], s["k_range"][1], 80)
+        data.append(
+            {
+                "type": "scatter3d",
+                "mode": "lines",
+                "x": _r(k),
+                "y": [d] * len(k),
+                "z": _r(_iv(s, p, k), 3),
+                "line": {"color": top, "width": 5},
+                "name": name,
+                "meta": meta,
+                "hovertemplate": "ln(K/F) %{x:.3f}<br>%{y:.0f} days<br>IV %{z:.2f}<extra></extra>",
+            }
+        )
+    for i in range(len(fitted) - 1):
+        a, b = fitted[i], fitted[i + 1]
+        lo = max(a[0]["k_range"][0], b[0]["k_range"][0])
+        hi = min(a[0]["k_range"][1], b[0]["k_range"][1])
+        if not lo < hi:
+            continue  # no common quoted interval: no mesh, the two ribbons stand apart
+        k = _inside(lo, hi, 40)
+        data.append(
+            {
+                "type": "surface",
+                "x": _r(k),
+                "y": [days[i], days[i + 1]],
+                "z": [_r(_iv(*a, k), 3), _r(_iv(*b, k), 3)],
+                "showscale": False,
+                "colorscale": [[0, PAPER2], [1, top]],
+                "opacity": 0.9,
+                "name": name,
+                "meta": meta,
+                "hoverinfo": "skip",
+            }
+        )
     ax = {
         "showbackground": False,
         "showgrid": True,
@@ -256,38 +309,34 @@ def surface_fig(fitted: list[tuple[dict[str, Any], SVIParams]], repaired: bool) 
         "showline": True,
         "linecolor": INK,
         "tickfont": {"family": MONO, "size": 10},
+        "nticks": 5,
     }
     return {
-        "data": [
-            {
-                "type": "surface",
-                "x": _r(kk),
-                "y": [round(s["T"] * 365, 1) for s, _ in fitted],
-                "z": z,
-                "showscale": False,
-                "colorscale": [[0, PAPER2], [1, top]],
-                "contours": {"y": {"show": True, "color": top, "width": 1}},
-                "name": LABEL if repaired else "Raw SVI fit",
-                "meta": "repaired" if repaired else "raw",
-                "hovertemplate": "ln(K/F) %{x:.3f}<br>%{y:.0f} days<br>IV %{z:.2f}<extra></extra>",
-            }
-        ],
+        "data": data,
         "layout": _layout(
             margin={"l": 0, "r": 0, "t": 0, "b": 0},
             scene={
                 "xaxis": {**ax, "title": {"text": ""}},
                 "yaxis": {**ax, "title": {"text": ""}},
                 "zaxis": {**ax, "title": {"text": ""}},
-                "camera": {"eye": {"x": -1.25, "y": -1.35, "z": 0.55}},
+                "camera": {
+                    "eye": {"x": 1.05, "y": -1.2, "z": 0.55},
+                    "center": {"x": 0, "y": 0, "z": -0.12},
+                },
                 "aspectmode": "manual",
-                "aspectratio": {"x": 1.2, "y": 1.2, "z": 0.6},
+                "aspectratio": {"x": 1.5, "y": 1.1, "z": 0.6},
             },
         ),
     }
 
 
 def smile_fig(
-    s: dict[str, Any], p: SVIParams, q: pd.DataFrame, rep: SVIParams | None
+    s: dict[str, Any],
+    p: SVIParams,
+    q: pd.DataFrame,
+    rep: SVIParams | None,
+    flags: list[tuple[float, float]] = (),  # type: ignore[assignment]
+    bands: list[tuple[float, float]] = (),  # type: ignore[assignment]
 ) -> dict[str, Any]:
     k0, k1 = s["k_range"]
     kk = np.linspace(k0, k1, 120)  # display clip: quoted range only (D-42)
@@ -331,9 +380,47 @@ def smile_fig(
                 "hovertemplate": "K %{x:,.0f}<br>%{y:.2f}<extra>REPAIRED</extra>",
             }
         )
+    if flags:  # open ring + tiny label on every Off-the-Curve strike of this expiry
+        data.append(
+            {
+                "type": "scatter",
+                "mode": "markers+text",
+                "x": [round(x, 1) for x, _ in flags],
+                "y": [round(y, 3) for _, y in flags],
+                "text": ["flagged"] * len(flags),
+                "textposition": "top center",
+                "textfont": {"family": SERIF, "size": 10, "color": INK},
+                "marker": {
+                    "symbol": "circle-open",
+                    "size": 14,
+                    "color": INK,
+                    "line": {"width": 1.6, "color": INK},
+                },
+                "name": "Flagged strike",
+                "meta": "raw",
+                "hovertemplate": "K %{x:,.0f}<br>IV %{y:.2f}<extra>flagged</extra>",
+            }
+        )
+    shapes = [
+        {
+            "type": "rect",
+            "xref": "x",
+            "yref": "paper",
+            "x0": round(F * math.exp(a), 1),
+            "x1": round(F * math.exp(c), 1),
+            "y0": 0,
+            "y1": 1,
+            "fillcolor": "rgba(28,20,16,0.10)",
+            "line": {"width": 1, "color": INK, "dash": "dot"},
+            "layer": "below",
+        }
+        for a, c in bands
+    ]
     return {
         "data": data,
-        "layout": _layout(xaxis=_axis("Strike", tickformat=",d"), yaxis=_axis("IV, vol pts")),
+        "layout": _layout(
+            xaxis=_axis("Strike", tickformat=",d"), yaxis=_axis("IV, vol pts"), shapes=shapes
+        ),
     }
 
 
@@ -370,7 +457,7 @@ def _bbox(cells: list[str], pad: float = 8) -> str:
     return f"{x0:.0f} {y0:.0f} {x1 - x0:.0f} {y1 - y0:.0f}"
 
 
-def teaser_svg(fitted: list[tuple[dict[str, Any], SVIParams]]) -> Markup:
+def teaser_svg(fitted: list[tuple[dict[str, Any], SVIParams]], what: str = "raw") -> Markup:
     """Front-page wireframe of the raw surface, drawn back to front; no numbers, no script.
     Across: ln(K/F)/sqrt(T), so short and long expiries have comparable widths. Into the page:
     expiries in order. A cell is drawn only where both its expiries were quoted."""
@@ -399,8 +486,9 @@ def teaser_svg(fitted: list[tuple[dict[str, Any], SVIParams]]) -> Markup:
                     f'{pt(i + 1, j)}"/>'
                 )
     return Markup(
-        f'<svg class="teaser" viewBox="{_bbox(cells)}" role="img" aria-label="Wireframe drawing of '
-        "the raw implied-volatility surface: moneyness across, expiries running back, volatility "
+        f'<svg class="teaser{" rep" if what != "raw" else ""}" viewBox="{_bbox(cells)}" role="img" '
+        f'aria-label="Wireframe drawing of the {what} implied-volatility surface: moneyness '
+        "across, expiries running back, volatility "
         'up; cells appear only where the market quoted."><g class="mesh">'
         + "".join(cells)
         + "</g></svg>"
@@ -414,13 +502,41 @@ def _fitted(day: Day) -> list[tuple[dict[str, Any], SVIParams]]:
     return [(s, SVIParams(**s["svi"])) for s in day.surf["slices"] if s["status"] == "fitted"]
 
 
+def meaning(kind: str, v: float | None) -> str:
+    """What a LEVEL says, from the level's own sign (never from the change). Plain words."""
+    if v is None:
+        return "not bracketed by the fitted expiries tonight"
+    z = round(v, 2) == 0
+    if kind == "atm":
+        return "annualised vol priced for the month ahead"
+    if kind == "rr":
+        return (
+            "puts and calls priced level"
+            if z
+            else ("puts richer than calls" if v < 0 else "calls richer than puts")
+        )
+    if kind == "slope":
+        return (
+            "flat"
+            if z
+            else (
+                "upward-sloping (not inverted)" if v > 0 else "inverted: the near month costs more"
+            )
+        )
+    raise ValueError(kind)
+
+
 def front_ctx(
-    day: Day, prev: Day | None, b: Book, st: config.Settings, study: dict[str, Any] | None
+    day: Day,
+    prev: Day | None,
+    b: Book,
+    hl: tuple[str, str],
+    study: dict[str, Any] | None,
 ) -> dict[str, Any]:
     m, src = day.m, day.src
     both = src + (prev.src if prev else [])
     cur_how = "interpolated linearly in T between the fitted expiries around"
-    rid, text = pick(m, prev.m if prev else None, st)
+    rid, text = hl
     d_atm = (
         None if prev is None or m.atm30 is None or prev.m.atm30 is None else m.atm30 - prev.m.atm30
     )
@@ -499,6 +615,11 @@ def front_ctx(
     head = Markup(text).format(**fill)
     return {
         "f": f,
+        "means": {
+            "atm": meaning("atm", m.atm30),
+            "rr": meaning("rr", m.rr30),
+            "slope": meaning("slope", m.slope),
+        },
         "rule": rid,
         "kicker": KICKERS[rid],
         "headline": head,
@@ -530,6 +651,16 @@ def smile_ctx(day: Day, b: Book, root: Path, st: config.Settings) -> dict[str, A
         qe = q[q["expiry"].astype(str).str[:10] == e]
         r = rep.get(e)
         ce = cost.get(e)
+        flags = [
+            (float(m["strike"]), 100 * float(m["iv"]))
+            for m in day.mis.to_dict("records")
+            if str(m["expiry"])[:10] == e
+        ]
+        bands = [
+            (v["k_from"], v["k_to"])
+            for v in day.arb
+            if v["kind"] == "butterfly" and v["expiry"] == e
+        ]
         smiles.append(
             {
                 "id": f"smile-{e}",
@@ -549,7 +680,8 @@ def smile_ctx(day: Day, b: Book, root: Path, st: config.Settings) -> dict[str, A
                     "raw SVI IV at ln(K/F) = 0",
                     "vol pts",
                 ),
-                "fig": _js(smile_fig(s, p, qe, r)),
+                "fig": _js(smile_fig(s, p, qe, r, flags, bands)),
+                "marked": bool(flags or bands),
                 "has_rep": r is not None,
                 "rcpt": b.rcpt(
                     src,
@@ -613,6 +745,10 @@ def smile_ctx(day: Day, b: Book, root: Path, st: config.Settings) -> dict[str, A
         "smiles": smiles,
         "insuff": insuff,
         "raw3d": _js(raw3d),
+        "raw_static": teaser_svg(fitted),
+        "rep_static": None
+        if rep3d is None
+        else teaser_svg([(s, rep[s["expiry"]]) for s, _ in fitted], LABEL),
         "rep3d": None if rep3d is None else _js(rep3d),
         "raw_rcpt": b.rcpt(
             src,
@@ -748,8 +884,14 @@ def study_ctx(root: Path, b: Book, days: list[Day]) -> dict[str, Any]:
     }
 
 
-def blotter_ctx(days: list[Day], b: Book) -> dict[str, Any]:
+def blotter_ctx(root: Path, days: list[Day], b: Book) -> dict[str, Any]:
     arb, wing, mis = [], [], []
+    lee = b.n(
+        2.0,
+        "vp",
+        [fsrc(root, "DECISIONS.md", "constant")],
+        "Lee's moment formula bound on the wing slope of total variance (D-41)",
+    )
     for day in reversed(days):
         src = day.src
         dd = b.n(day.d, "date", src, "trade date of the bhavcopy")
@@ -763,10 +905,11 @@ def blotter_ctx(days: list[Day], b: Book) -> dict[str, Any]:
                     "k1": b.n(v["k_to"], "k", src, "end of the violating ln(K/F) range"),
                     "size": b.n(
                         v["size"],
-                        "sz",
+                        "sg4",
                         src,
-                        "most negative Durrleman g (butterfly) or "
-                        "largest total-variance shortfall (calendar)",
+                        "depth of the breach: butterfly = minimum of Durrleman's g(k) "
+                        "(negative is a breach); calendar = largest shortfall in total "
+                        "variance w(k, T) against the nearer expiry",
                     ),
                 }
             )
@@ -778,10 +921,16 @@ def blotter_ctx(days: list[Day], b: Book) -> dict[str, Any]:
                     "side": "right" if "right" in v["detail"] else "left",
                     "slope": b.n(
                         2 - v["size"],
-                        "g",
+                        "vp",
                         src,
-                        "SVI asymptotic wing slope b(1±ρ); Lee's "
-                        "bound is 2; no quotes beyond the vertex on this side (D-41)",
+                        "SVI asymptotic wing slope b(1±ρ) of total variance; no quotes "
+                        "beyond the vertex on this side (D-41)",
+                    ),
+                    "excess": b.n(
+                        -v["size"],
+                        "ex",
+                        src,
+                        "wing slope minus Lee's bound of 2 (D-41)",
                     ),
                 }
             )
@@ -804,16 +953,16 @@ def blotter_ctx(days: list[Day], b: Book) -> dict[str, Any]:
         "arb": arb,
         "wing": wing,
         "mis": mis,
+        "lee": lee,
         "n_arb": b.n(len(arb), "int", allsrc, "arbitrage flags, all built dates", "flags"),
         "n_wing": b.n(len(wing), "int", allsrc, "wing warnings, all built dates", "warnings"),
     }
 
 
-def archive_ctx(days: list[Day], b: Book, st: config.Settings) -> dict[str, Any]:
+def archive_ctx(days: list[Day], b: Book, heads: list[tuple[str, str]]) -> dict[str, Any]:
     items: list[dict[str, Any]] = []
     prev: Day | None = None
-    for day in days:
-        _, text = pick(day.m, prev.m if prev else None, st)
+    for day, (_, text) in zip(days, heads, strict=True):
         d_atm = (
             None
             if prev is None or day.m.atm30 is None or prev.m.atm30 is None
@@ -991,6 +1140,7 @@ def build_site(root: Path, out: Path, as_of: datetime) -> list[Path]:
     )
     env, pages = _env(), []
     latest = days[-1]
+    heads = headlines([(d.d, d.m) for d in days], st)
 
     def page(tpl: str, path: str, rootrel: str, b: Book, n_page: int, **ctx: Any) -> None:
         html = env.get_template(tpl).render(
@@ -1005,7 +1155,7 @@ def build_site(root: Path, out: Path, as_of: datetime) -> list[Path]:
         prev = days[i - 1] if i else None
         fb, sb = Book("f"), Book("s")
         study = study_ctx(root, fb, days) if day is latest else None
-        fc = front_ctx(day, prev, fb, st, study)
+        fc = front_ctx(day, prev, fb, heads[i], study)
         sc = smile_ctx(day, sb, root, st)
         common = {"day": day, "prev": prev, "ed": i + 1}
         e = f"e/{day.d}/"
@@ -1021,9 +1171,9 @@ def build_site(root: Path, out: Path, as_of: datetime) -> list[Path]:
             "blotter.html",
             "blotter",
             3,
-            lambda b: {**blotter_ctx(days, b), "s": study_ctx(root, b, days)},
+            lambda b: {**blotter_ctx(root, days, b), "s": study_ctx(root, b, days)},
         ),
-        ("archive.html", "archive", 4, lambda b: archive_ctx(days, b, st)),
+        ("archive.html", "archive", 4, lambda b: archive_ctx(days, b, heads)),
         (
             "corrections.html",
             "corrections",

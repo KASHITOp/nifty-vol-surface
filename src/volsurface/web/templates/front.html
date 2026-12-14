@@ -8,9 +8,9 @@
     <h1 class="headline">{{ headline }}</h1>
     <p class="deck">Tonight's tally: arbitrage flags {{ f.n_arb }}, wing warnings {{ f.n_wing }}, strikes off the curve {{ f.n_mis }}. Expiries fitted {{ f.n_fit }}, from {{ f.n_quotes }} quotes.</p>
     <dl class="figures">
-      <div><dt>At the money, one month</dt><dd class="big">{{ f.atm30 }}</dd><dd class="chg">{{ f.d_atm }} <span class="unit">vol pts on the session</span></dd></div>
-      <div><dt>Risk reversal, quarter-delta</dt><dd class="big">{{ f.rr30 }}</dd><dd class="chg">{{ f.d_rr }} <span class="unit">vol pts; below zero, puts cost more</span></dd></div>
-      <div><dt>Term slope, three months less one</dt><dd class="big">{{ f.slope }}</dd><dd class="chg">{{ f.d_slope }} <span class="unit">vol pts; below zero, the curve is inverted</span></dd></div>
+      <div><dt>At the money, one month</dt><dd class="big">{{ f.atm30 }}</dd><dd class="means">{{ means.atm }}</dd><dd class="chg">{% if prev %}{{ f.d_atm }} <span class="unit">vol pts on the session</span>{% else %}<span class="unit">first edition, no prior close</span>{% endif %}</dd></div>
+      <div><dt>Risk reversal, quarter-delta</dt><dd class="big">{{ f.rr30 }}</dd><dd class="means">{{ means.rr }}</dd><dd class="chg">{% if prev %}{{ f.d_rr }} <span class="unit">vol pts on the session</span>{% else %}<span class="unit">first edition, no prior close</span>{% endif %}</dd></div>
+      <div><dt>Term slope, three months less one</dt><dd class="big">{{ f.slope }}</dd><dd class="means">{{ means.slope }}</dd><dd class="chg">{% if prev %}{{ f.d_slope }} <span class="unit">vol pts on the session</span>{% else %}<span class="unit">first edition, no prior close</span>{% endif %}</dd></div>
     </dl>
     <figure class="teaser-fig">
       <a href="{{ root }}{{ here }}smile.html" aria-label="Open the Smile Section">{{ teaser }}</a>

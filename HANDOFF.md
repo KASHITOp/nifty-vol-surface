@@ -19,6 +19,14 @@ but the 1–2 vol pt bin rests on one thin-strike observation. `reports/residual
 
 ## Run 5 status: E2, The Daily Smile frontend
 
+**E3 (committed)**: frontend fix pass (D-53..D-57). 3D surface as ribbons plus common-interval
+strips, static wireframe at 600 px and under; mobile nav wraps, tables become cards; stat boxes
+read level, meaning, change; precision table in DESIGN.md; 3-5 headline variants per rule with no
+consecutive repeat; ears; flagged-strike rings and butterfly bands on the smile charts. New tests in
+`tests/test_site.py` (3D ranges over all 88 dates, meanings, headline variety, Playwright layout at
+390 and 1440 using the installed Chrome; skipped if Chrome is missing). Screenshots:
+`uv run python scripts/shots_E3.py` -> `site/_shots/` (both 2026-12-09 and 2026-08-03).
+
 **E2 (committed)**: `uv run volsurface site` writes 180 pages to `site/` (gitignored), offline, for
 all 88 dates: per edition a front page and a Smile Section, plus the Blotter, Back Issues and
 Corrections & Receipts, and `site/data/<date>.json` with a receipt per value (D-49..D-52).

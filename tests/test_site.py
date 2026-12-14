@@ -3,6 +3,7 @@ renders without the REPAIRED label. Built from the fixture bhavcopies in a throw
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import shutil
@@ -17,8 +18,10 @@ import pytest
 from tests.conftest import D1, D2, fixture_zip
 from tests.test_cli import REPO_RATES
 from volsurface.cli import build_cutoff, main
-from volsurface.repair import LABEL
-from volsurface.web.site import build_site
+from volsurface.repair import LABEL, SSVI
+from volsurface.svi import SVIParams
+from volsurface.web.headline import RULES, headlines
+from volsurface.web.site import _fitted, build_site, load_days, meaning, surface_fig
 
 REPO = Path(__file__).parents[1]
 CITED = [
@@ -304,3 +307,187 @@ def test_build_cutoff_is_the_18_ist_rule() -> None:
     t = build_cutoff(DAY2)
     assert (t.hour, t.minute) == (18, 0) and t.utcoffset() == timedelta(hours=5, minutes=30)
     assert isinstance(t, datetime)
+
+
+# ---------- E3: the 3D surface never joins what was not quoted ----------
+
+STORE = REPO / "data" / "store"
+
+
+def surface_violations(fig: dict[str, object], slices: list[dict[str, object]]) -> list[str]:
+    """Every vertex inside the quoted range of the expiry at its y; every mesh strip between
+    exactly two adjacent expiries and inside BOTH ranges; no NaN."""
+    rng = {
+        round(s["T"] * 365, 1): s["k_range"]  # type: ignore[operator, index]
+        for s in slices
+        if s.get("status", "fitted") == "fitted"
+    }
+    days = sorted(rng)
+    bad = []
+    for t in fig["data"]:  # type: ignore[attr-defined]
+        xs, ys = t["x"], t["y"]
+        if t["type"] == "scatter3d":
+            if len(set(ys)) != 1:
+                bad.append("ribbon spans several expiries")
+            lo, hi = rng[ys[0]]
+            zs = t["z"]
+            if any(z is None for z in zs) or not all(lo - 1e-9 <= x <= hi + 1e-9 for x in xs):
+                bad.append(f"ribbon vertex outside the quoted range of {ys[0]}")
+        else:
+            i, j = days.index(ys[0]), days.index(ys[1])
+            if j != i + 1 or len(ys) != 2:
+                bad.append("mesh joins non-neighbours")
+            for d in ys:
+                lo, hi = rng[d]
+                if not all(lo - 1e-9 <= x <= hi + 1e-9 for x in xs):
+                    bad.append(f"mesh vertex outside the common interval at {d}")
+            if any(z is None for row in t["z"] for z in row):
+                bad.append("mesh has a hole it would fill")
+    return bad
+
+
+@pytest.mark.skipif(not (STORE / "surface").is_dir(), reason="needs the cached surface store")
+def test_3d_surface_has_no_vertex_outside_quoted_ranges() -> None:
+    days = load_days(STORE, build_cutoff(date(2026, 12, 9)))
+    assert len(days) >= 88
+    for d in days:
+        fitted = _fitted(d)
+        assert surface_violations(surface_fig(fitted, False), d.surf["slices"]) == [], d.d
+        rp = d.path / "repaired" / "ssvi.json"
+        if rp.is_file():
+            m = json.loads(rp.read_text(encoding="utf-8"))["ssvi"]
+            sv = SSVI(m["rho"], m["eta"], m["gamma"], tuple(m["thetas"]), tuple(m["Ts"]))
+            rep = [
+                (s, sv.slice(min(range(len(sv.Ts)), key=lambda i: abs(sv.Ts[i] - s["T"]))))
+                for s, _ in fitted
+            ]
+            assert surface_violations(surface_fig(rep, True), d.surf["slices"]) == [], d.d
+
+
+def test_surface_checker_catches_a_vertex_outside_range() -> None:
+    s = {
+        "T": 0.1,
+        "k_range": (-0.1, 0.1),
+        "svi": {"a": 0.01, "b": 0.1, "rho": 0.0, "m": 0.0, "sigma": 0.1},
+    }
+    s2 = {**s, "T": 0.2, "k_range": (-0.05, 0.3)}
+    fit = [(x, SVIParams(**x["svi"])) for x in (s, s2)]
+    fig = surface_fig(fit, False)
+    assert surface_violations(fig, [s, s2]) == []
+    mesh = next(t for t in fig["data"] if t["type"] == "surface")
+    assert mesh["x"][0] == -0.05 and mesh["x"][-1] == 0.1  # the common interval only
+    mesh["x"][-1] = 0.2  # stretch past the short expiry's quote
+    assert surface_violations(fig, [s, s2])
+
+
+# ---------- E3: stat-box meanings follow the LEVEL's sign ----------
+
+
+def test_meaning_depends_on_the_level_not_the_change() -> None:
+    assert meaning("rr", -1.51) == "puts richer than calls"
+    assert meaning("rr", 0.80) == "calls richer than puts"
+    assert meaning("rr", 0.001) == "puts and calls priced level"
+    assert meaning("slope", 0.07) == "upward-sloping (not inverted)"
+    assert meaning("slope", -0.07).startswith("inverted")
+    assert meaning("slope", None).startswith("not bracketed")
+    assert meaning("atm", 13.5) == meaning("atm", 31.0)  # no sign to follow
+    assert all(
+        not any(ch.isdigit() for ch in meaning(k, v)) for k in ("rr", "slope") for v in (-1, 1)
+    )
+
+
+def test_front_page_reads_level_then_change(site: Path) -> None:
+    first = (site / "e" / str(DAY1) / "index.html").read_text(encoding="utf-8")
+    latest = (site / "index.html").read_text(encoding="utf-8")
+    assert first.count("first edition, no prior close") == 3  # not a bare dash
+    assert "first edition, no prior close" not in latest and "on the session" in latest
+    for txt in (first, latest):
+        assert any(m in txt for m in ("puts richer than calls", "calls richer than puts"))
+
+
+# ---------- E3: headline variety, deterministic ----------
+
+
+def test_every_rule_has_three_to_five_unique_variants() -> None:
+    allv = [v for _, _, vs in RULES for v in vs]
+    assert all(3 <= len(vs) <= 5 for _, _, vs in RULES)
+    assert len(set(allv)) == len(allv)
+
+
+@pytest.mark.skipif(not (STORE / "surface").is_dir(), reason="needs the cached surface store")
+def test_no_headline_repeats_on_consecutive_editions() -> None:
+    from volsurface.config import load_settings
+
+    days = load_days(STORE, build_cutoff(date(2026, 12, 9)))
+    st = load_settings(REPO / "volsurface.toml")
+    series = [(d.d, d.m) for d in days]
+    h = headlines(series, st)
+    assert len(h) == len(days) >= 88
+    assert all(a[1] != b[1] for a, b in itertools.pairwise(h))
+    assert headlines(series, st) == h  # reruns are identical
+    assert len({t for _, t in h}) >= 25  # real variety across the run
+
+
+# ---------- E3: layout at 390 and 1440 (Playwright, installed Chrome) ----------
+
+OVERFLOW_JS = """() => {
+  const W = window.innerWidth, bad = [];
+  const scroller = (e) => { for (let n = e.parentElement; n; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowX;
+    if ((o === 'auto' || o === 'scroll') && (n.getAttribute('role') || n.getAttribute('aria-label'))) return true;
+  } return false; };
+  for (const e of document.querySelectorAll('body *')) {
+    const r = e.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0 || e.closest('[hidden], .skip, svg, .js-plotly-plot')) continue;
+    if (r.right > W + 0.5 && !scroller(e)) bad.push(e.tagName + '.' + e.className + ' ' + Math.round(r.right));
+  }
+  if (document.documentElement.scrollWidth > W) bad.push('page scrolls sideways');
+  if (W <= 640) for (const t of document.querySelectorAll('.table-wrap'))
+    if (t.scrollWidth > t.clientWidth + 1) bad.push('table scrolls instead of stacking');
+  const nav = [...document.querySelectorAll('nav a')].map(a => {
+    const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const top = document.elementFromPoint(x, y);
+    return { t: a.textContent, ok: r.width > 0 && r.height >= 30 && r.left >= 0 && r.right <= W && (top === a || a.contains(top)) };
+  });
+  return { bad, nav };
+}"""  # noqa: E501
+
+
+@pytest.mark.parametrize("width", [390, 1440])
+def test_no_clipped_element_and_nav_reachable(site: Path, width: int) -> None:
+    import functools
+    import http.server
+    import threading
+
+    from playwright.sync_api import Error, sync_playwright
+
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(
+        ("127.0.0.1", 0), functools.partial(Quiet, directory=str(site))
+    )
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            try:
+                br = p.chromium.launch(channel="chrome")
+            except Error:
+                pytest.skip("Chrome is not installed")
+            pg = br.new_page(viewport={"width": width, "height": 900})
+            for path in (
+                "index.html",
+                f"e/{DAY2}/smile.html",
+                f"e/{DAY1}/index.html",
+                "blotter.html",
+                "archive.html",
+                "corrections.html",
+            ):
+                pg.goto(f"http://127.0.0.1:{httpd.server_address[1]}/{path}", wait_until="load")
+                r = pg.evaluate(OVERFLOW_JS)
+                assert r["bad"] == [], (path, width, r["bad"][:5])
+                assert len(r["nav"]) == 5 and all(n["ok"] for n in r["nav"]), (path, r["nav"])
+            br.close()
+    finally:
+        httpd.shutdown()
