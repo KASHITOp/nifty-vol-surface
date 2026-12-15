@@ -221,3 +221,5 @@ None (BLOCKERS.md). The official archive served every request on the first try.
 4. Speed: a full date takes 25–100 s, almost all of it SVI multi-starts. Fewer starts after
    the first good fit, or warm-starting from the previous day's parameters, would cut it 5–10×.
 5. Repaired SVI / SSVI fit, plus the forward choice from open question 1.
+
+**G4 (2026-12-15).** Nightly is catch-up (D-69). First real run at ~16:05 IST built 2026-12-10, 11, 14 from NSE, skipped 15 (not public before 18:00 IST), swapped site/ and pushed gh-pages once; live front page shows 2026-12-14, Back Issues lists the new editions. 15 Dec comes with tonight's run. No task files changed; the task is still unregistered.
