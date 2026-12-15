@@ -1,0 +1,1618 @@
+{
+"f0": {
+"value": 12.953311506606212,
+"text": "12.95",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "30-day ATM implied vol: ATM total variance interpolated linearly in T between the fitted expiries around 30 days (term_structure.csv)",
+"repaired": false
+},
+"f1": {
+"value": -1.940661743567669,
+"text": "−1.94",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "30-day 25-delta risk reversal, IV(25Δ call) − IV(25Δ put), interpolated linearly in T between the fitted expiries around 30 days",
+"repaired": false
+},
+"f2": {
+"value": -0.4911272537042741,
+"text": "−0.49",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "90-day minus 30-day ATM vol (term-structure slope)",
+"repaired": false
+},
+"f3": {
+"value": 0.40504707625927594,
+"text": "+0.41",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+},
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261006_F_0000.csv.zip",
+"sha256": "f0dcc4b7506c723a3a7496c9fbb288f8b4a66b6a68a3c02364bbcd462eb33950",
+"trade_date": "2026-10-06"
+}
+],
+"how": "30-day ATM vol, change from the previous built date (Tue 6 Oct 2026)",
+"repaired": false
+},
+"f4": {
+"value": -0.10732988525887799,
+"text": "−0.11",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+},
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261006_F_0000.csv.zip",
+"sha256": "f0dcc4b7506c723a3a7496c9fbb288f8b4a66b6a68a3c02364bbcd462eb33950",
+"trade_date": "2026-10-06"
+}
+],
+"how": "30-day risk reversal, change from the previous built date (Tue 6 Oct 2026)",
+"repaired": false
+},
+"f5": {
+"value": 0.06113382000937939,
+"text": "+0.06",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+},
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261006_F_0000.csv.zip",
+"sha256": "f0dcc4b7506c723a3a7496c9fbb288f8b4a66b6a68a3c02364bbcd462eb33950",
+"trade_date": "2026-10-06"
+}
+],
+"how": "term-structure slope, change from the previous built date (Tue 6 Oct 2026)",
+"repaired": false
+},
+"f6": {
+"value": 0,
+"text": "0",
+"unit": "flags",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "arbitrage flags on the raw fit (butterfly, calendar, quoted-wing Lee); WING_WARNINGs not counted",
+"repaired": false
+},
+"f7": {
+"value": 0,
+"text": "0",
+"unit": "warnings",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "Lee wing warnings: model extrapolation beyond the quotes, not arbitrage (D-41)",
+"repaired": false
+},
+"f8": {
+"value": 0,
+"text": "0",
+"unit": "flags",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "mispricing flags: |IV − SVI| > max(2 vol pts, 2 robust σ) (D-12)",
+"repaired": false
+},
+"f9": {
+"value": 8,
+"text": "8",
+"unit": "expiries",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiries with an SVI fit",
+"repaired": false
+},
+"f10": {
+"value": 513,
+"text": "513",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "option quotes that passed the filters and entered the fits",
+"repaired": false
+},
+"f11": {
+"value": 0.40504707625927594,
+"text": "0.41",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+},
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261006_F_0000.csv.zip",
+"sha256": "f0dcc4b7506c723a3a7496c9fbb288f8b4a66b6a68a3c02364bbcd462eb33950",
+"trade_date": "2026-10-06"
+}
+],
+"how": "size of the 30-day ATM vol change from the previous built date (Tue 6 Oct 2026)",
+"repaired": false
+},
+"f12": {
+"value": "2026-11-03",
+"text": "Tue 3 Nov 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry nearest 30 days",
+"repaired": false
+},
+"f13": {
+"value": 58,
+"text": "58",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "quotes of this expiry used in its fit",
+"repaired": false
+},
+"f14": {
+"value": 12.936407209597553,
+"text": "12.94",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"f15": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs of the fitted expiry nearest 30 days; line: its raw SVI fit; drawn over the quoted strikes only; no repaired layer here",
+"repaired": false
+},
+"s0": {
+"value": "2026-10-13",
+"text": "Tue 13 Oct 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s1": {
+"value": 69,
+"text": "69",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s2": {
+"value": 0.2537878820371695,
+"text": "0.25",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s3": {
+"value": 11.652168446732858,
+"text": "11.65",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s4": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (69 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s5": {
+"value": 1.1079962059757433,
+"text": "1.11",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s6": {
+"value": 3.4894396139934445,
+"text": "3.49",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s7": {
+"value": 24350.0,
+"text": "24 350",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s8": {
+"value": "2026-10-19",
+"text": "Mon 19 Oct 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s9": {
+"value": 91,
+"text": "91",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s10": {
+"value": 0.2832758550373788,
+"text": "0.28",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s11": {
+"value": 12.28321683256244,
+"text": "12.28",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s12": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (91 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s13": {
+"value": 0.8987391273189993,
+"text": "0.90",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s14": {
+"value": 2.7739161202080447,
+"text": "2.77",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s15": {
+"value": 25200.0,
+"text": "25 200",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s16": {
+"value": "2026-10-27",
+"text": "Tue 27 Oct 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s17": {
+"value": 108,
+"text": "108",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s18": {
+"value": 0.2527798497303231,
+"text": "0.25",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s19": {
+"value": 12.774804252823058,
+"text": "12.77",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s20": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (108 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s21": {
+"value": 0.8259576428971193,
+"text": "0.83",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s22": {
+"value": 2.29849945943523,
+"text": "2.30",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s23": {
+"value": 26050.0,
+"text": "26 050",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s24": {
+"value": "2026-11-03",
+"text": "Tue 3 Nov 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s25": {
+"value": 58,
+"text": "58",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s26": {
+"value": 0.10051379985727794,
+"text": "0.10",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s27": {
+"value": 12.936407209597553,
+"text": "12.94",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s28": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (58 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s29": {
+"value": 0.5711498174488713,
+"text": "0.57",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s30": {
+"value": 1.2560053706617502,
+"text": "1.26",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s31": {
+"value": 24000.0,
+"text": "24 000",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s32": {
+"value": "2026-11-23",
+"text": "Mon 23 Nov 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s33": {
+"value": 83,
+"text": "83",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s34": {
+"value": 0.10813746996930164,
+"text": "0.11",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s35": {
+"value": 13.008188238836068,
+"text": "13.01",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s36": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (83 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s37": {
+"value": 0.5411137861478502,
+"text": "0.54",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s38": {
+"value": 1.0479785488819948,
+"text": "1.05",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s39": {
+"value": 24600.0,
+"text": "24 600",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s40": {
+"value": "2026-12-29",
+"text": "Tue 29 Dec 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s41": {
+"value": 81,
+"text": "81",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s42": {
+"value": 0.11129636789296467,
+"text": "0.11",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s43": {
+"value": 12.469331814509415,
+"text": "12.47",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s44": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (81 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s45": {
+"value": 0.735114400544879,
+"text": "0.74",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s46": {
+"value": 3.661003746646932,
+"text": "3.66",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s47": {
+"value": 30000.0,
+"text": "30 000",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s48": {
+"value": "2027-03-30",
+"text": "Tue 30 Mar 2027",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s49": {
+"value": 11,
+"text": "11",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s50": {
+"value": 0.17358129409947026,
+"text": "0.17",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s51": {
+"value": 12.421191471298547,
+"text": "12.42",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s52": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (11 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s53": {
+"value": 1.3679499788424254,
+"text": "1.37",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s54": {
+"value": 2.9540731612244104,
+"text": "2.95",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s55": {
+"value": 16500.0,
+"text": "16 500",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s56": {
+"value": "2027-12-28",
+"text": "Tue 28 Dec 2027",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s57": {
+"value": 12,
+"text": "12",
+"unit": "quotes",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "OTM quotes used in this expiry's fit",
+"repaired": false
+},
+"s58": {
+"value": 0.2402008389322879,
+"text": "0.24",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE of the raw SVI fit to the quoted IVs (vega-weighted fit, error in IV)",
+"repaired": false
+},
+"s59": {
+"value": 12.928132529827929,
+"text": "12.93",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI IV at ln(K/F) = 0",
+"repaired": false
+},
+"s60": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "dots: closing-price IVs (12 quotes); solid: raw SVI; dashed: REPAIRED — not market data (SSVI, D-45); drawn over quoted strikes only",
+"repaired": false
+},
+"s61": {
+"value": 0.6914261028033208,
+"text": "0.69",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "RMSE(repaired − raw SVI IV) on the quoted strikes (repair_cost.csv)",
+"repaired": true
+},
+"s62": {
+"value": 1.2922594523138264,
+"text": "1.29",
+"unit": "vol pts",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "largest |repaired − raw| on the quoted strikes",
+"repaired": true
+},
+"s63": {
+"value": 27000.0,
+"text": "27 000",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "strike where the repair moved the most",
+"repaired": true
+},
+"s64": {
+"value": "2026-11-09",
+"text": "Mon 9 Nov 2026",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s65": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s66": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s67": {
+"value": "2027-06-29",
+"text": "Tue 29 Jun 2027",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s68": {
+"value": 1,
+"text": "1",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s69": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s70": {
+"value": "2027-09-28",
+"text": "Tue 28 Sep 2027",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s71": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s72": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s73": {
+"value": "2028-06-27",
+"text": "Tue 27 Jun 2028",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s74": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s75": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s76": {
+"value": "2028-12-26",
+"text": "Tue 26 Dec 2028",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s77": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s78": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s79": {
+"value": "2029-06-26",
+"text": "Tue 26 Jun 2029",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s80": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s81": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s82": {
+"value": "2029-12-24",
+"text": "Mon 24 Dec 2029",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s83": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s84": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s85": {
+"value": "2030-06-25",
+"text": "Tue 25 Jun 2030",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s86": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s87": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s88": {
+"value": "2030-12-31",
+"text": "Tue 31 Dec 2030",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s89": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s90": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s91": {
+"value": "2031-06-24",
+"text": "Tue 24 Jun 2031",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiry date in the bhavcopy",
+"repaired": false
+},
+"s92": {
+"value": 0,
+"text": "0",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "liquid put-call pairs for the parity forward",
+"repaired": false
+},
+"s93": {
+"value": 3,
+"text": "3",
+"unit": "",
+"src": [
+{
+"file": "volsurface.toml",
+"sha256": "d6a4e4efd87aeb539cfe7b62dfe9082f721f613a6b6f0e65bc31a65d48f8cbbe",
+"trade_date": "constant"
+}
+],
+"how": "min_pairs in volsurface.toml",
+"repaired": false
+},
+"s94": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "raw SVI total variance per fitted expiry, IV = sqrt(w/T), each expiry clipped to its quoted ln(K/F) range; plotted across as ln(K/F)/√T (T in years, a display transform only)",
+"repaired": false
+},
+"s95": {
+"value": null,
+"text": "",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "REPAIRED — not market data: per-date SSVI (Gatheral–Jacquier) fitted to the raw SVI on the quoted strikes, GJ no-arbitrage conditions enforced (D-44, D-45)",
+"repaired": true
+},
+"s96": {
+"value": 8,
+"text": "8",
+"unit": "expiries",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "expiries with an SVI fit",
+"repaired": false
+},
+"s97": {
+"value": 10,
+"text": "10",
+"unit": "",
+"src": [
+{
+"file": "BhavCopy_NSE_FO_0_0_0_20261007_F_0000.csv.zip",
+"sha256": "676932c7a62c953cd1a82c277a4bb040ace5cd593c661dac4b9030a49c1801df",
+"trade_date": "2026-10-07"
+}
+],
+"how": "listed expiries left INSUFFICIENT_DATA",
+"repaired": false
+}
+}
