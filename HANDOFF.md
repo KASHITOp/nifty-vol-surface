@@ -4,6 +4,8 @@
 
 **H0 (committed): B-05 closed (D-68).** Two real NSE blobs stripped from all history with `git filter-repo --strip-blobs-with-ids`; 35 commits, order and dates unchanged; commit map in `docs/history-rewrite-commit-map.csv`; backup bundle `D:\vol-surface-backup-pre-scrub.bundle`. Old hashes below this line (G1 text) are as of the rewrite; the map translates them.
 
+**G2 (committed): public repo + Pages.** Repo https://github.com/KASHITOp/nifty-vol-surface (master); site https://kashitop.github.io/nifty-vol-surface/ served from orphan `gh-pages` (site files only). Built with `--base-url /nifty-vol-surface/`. In Git Bash set `MSYS_NO_PATHCONV=1` (or use PowerShell) or the prefix is rewritten to a Windows path; `build_site` now rejects a base-url not starting with `/`. Curl-verified: front page shows 2026-12-09, edition, blotter, archive, corrections, data json and an RBI link all 200.
+
 ## Run 6 status (2026-12-15): G0..G3 (rates, fixtures, go public, nightly publish)
 
 **G0 (committed): point-in-time RBI rates, B-01 closed** (D-64, D-65). `data/rates/rates.csv` = nine hand-entered RBI 182-day T-bill

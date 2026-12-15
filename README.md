@@ -11,7 +11,7 @@ uv run volsurface site         # write the static site to site/
 uv run volsurface nightly      # add tonight's edition (fetch, build, check, swap)
 ```
 
-Live site: _link goes here once the site is published._
+Live site: <https://kashitop.github.io/nifty-vol-surface/> (repo: <https://github.com/KASHITOp/nifty-vol-surface>).
 
 **Data note.** Derived from NSE's public F&O bhavcopy; raw files are not redistributed. The risk-free
 rate is a hand-entered table of RBI 182-day T-bill cut-off yields with a press-release link per row.

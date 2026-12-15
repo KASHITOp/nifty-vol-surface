@@ -1232,6 +1232,8 @@ def _env() -> Environment:
 def build_site(root: Path, out: Path, as_of: datetime, base_url: str | None = None) -> list[Path]:
     """Write the static site; return the HTML pages written. Links are relative unless base_url
     (e.g. "/vol-surface/", "/" or "https://host/path/") is given: then every link starts there."""
+    if base_url is not None and not base_url.startswith("/"):
+        raise ValueError(f"base_url must start with /, got {base_url!r}")  # Git Bash mangles /x/
     if base_url is not None and not base_url.endswith("/"):
         base_url += "/"
     st = config.load_settings(root / "volsurface.toml")
