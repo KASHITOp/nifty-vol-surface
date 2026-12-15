@@ -1,8 +1,10 @@
-"""F0 nightly runner: add tonight's edition safely. Local only: no push, no deploy.
+"""F0 nightly runner: add tonight's edition safely. Pushes only with --publish, and only gh-pages.
 
 One run, in order: not public before 18:00 IST -> fetch today's bhavcopy (one polite request) ->
 validate the zip -> ingest, build the date -> build the site into site_next/ -> run the checks ->
-swap site_next/ for site/ only if everything passed. Anything else leaves site/ untouched."""
+swap site_next/ for site/ only if everything passed. Anything else leaves site/ untouched.
+G3: with publish=True the swapped edition is rebuilt under the Pages base-url and pushed to the
+gh-pages branch alone (fast-forward, never forced, never master)."""
 
 from __future__ import annotations
 
@@ -84,12 +86,83 @@ def _up_to_date(root: Path, d: date, sha: str) -> bool:
     return any(s.get("source_sha256") == sha for s in srcs)
 
 
+def _git(cwd: Path, *args: str, ok: bool = False) -> subprocess.CompletedProcess[str]:
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if r.returncode and not ok:
+        raise RuntimeError(f"git {args[0]} failed: {r.stderr.strip()[-300:]}")
+    return r
+
+
+def _rmtree(p: Path) -> None:
+    def force(fn: Callable[[str], object], path: str, _exc: object) -> None:
+        os.chmod(path, 0o700)  # git packs are read-only on Windows
+        fn(path)
+
+    shutil.rmtree(p, onexc=force) if p.exists() else None
+
+
+def publish_pages(root: Path, now: datetime, remote: str | None = None) -> str:
+    """Build the site under the Pages base-url and push ONLY it to the remote's gh-pages branch.
+    Returns 'pushed' or 'unchanged'. A diverged remote (not fast-forward) raises; no force."""
+    if remote is None:
+        remote = _git(root, "remote", "get-url", "origin").stdout.strip()
+    from volsurface.web.site import build_site  # lazy: the site imports this module
+
+    pub, repo = root / "site_pages", root / "site_pub_repo"
+    for p in (pub, repo):
+        _rmtree(p)
+    try:
+        build_site(root, pub, now, config.PAGES_BASE_URL)
+        bad = check_site(pub, now.date())
+        if bad:
+            raise RuntimeError(f"pages build failed its checks: {bad[0]}")
+        repo.mkdir()
+        _git(repo, "init", "-q")
+        _git(repo, "remote", "add", "origin", remote)
+        if _git(repo, "fetch", "-q", "origin", "gh-pages", ok=True).returncode == 0:
+            _git(repo, "checkout", "-q", "-B", "gh-pages", "FETCH_HEAD")
+        else:  # first publish: the branch does not exist yet
+            _git(repo, "checkout", "-q", "--orphan", "gh-pages")
+        for f in repo.iterdir():
+            if f.name != ".git":
+                _rmtree(f) if f.is_dir() else f.unlink()
+        shutil.copytree(pub, repo, dirs_exist_ok=True)
+        (repo / ".nojekyll").write_text("", encoding="utf-8")
+        _git(repo, "add", "-A")
+        if _git(repo, "diff", "--cached", "--quiet", ok=True).returncode == 0:
+            return "unchanged"
+        who = ["-c", "user.name=volsurface-nightly", "-c", "user.email=nightly@localhost"]
+        if _git(root, "config", "user.email", ok=True).stdout.strip():
+            who = []  # the user's own identity is configured: use it
+        _git(repo, *who, "commit", "-q", "-m", f"Edition {now.date()}")
+        _git(repo, "push", "-q", "origin", "HEAD:refs/heads/gh-pages")  # no --force
+        return "pushed"
+    finally:
+        for p in (pub, repo):
+            _rmtree(p)
+
+
+def _publish(root: Path, now: datetime, remote: str | None) -> int:
+    d = now.date()
+    try:
+        status = publish_pages(root, now, remote)
+    except Exception as e:  # the live Pages site is untouched unless the push itself succeeded
+        _log(root, d, f"FAILED publish: {type(e).__name__}: {e}")
+        print(f"{d}: publish failed: {type(e).__name__}: {e}")
+        return 1
+    _log(root, d, f"publish: {status}")
+    print(f"{d}: publish {status}")
+    return 0
+
+
 def nightly(
     root: Path,
     now: datetime | None = None,
     base_url: str | None = None,
     fetch: Fetch = fetch_today,
     checks: Checks = run_checks,
+    publish: bool = False,
+    remote: str | None = None,
 ) -> int:
     """0 = nothing to do or success, 1 = failure (site/ untouched, details in logs/nightly)."""
     from volsurface.cli import build, build_cutoff  # lazy: cli imports the site code
@@ -133,7 +206,7 @@ def nightly(
             return 1
         if _up_to_date(root, d, sha256(path)):
             print(f"{d}: up to date")
-            return 0
+            return _publish(root, now, remote) if publish else 0
         st = config.load_settings(root / "volsurface.toml")
         ingest(raw, root / config.STORE_DIR)
         rates = root / st.rates_path
@@ -162,7 +235,7 @@ def nightly(
         shutil.rmtree(old, ignore_errors=True)
         _log(root, d, "ok: site swapped")
         print(f"{d}: edition added; site/ swapped")
-        return 0
+        return _publish(root, now, remote) if publish else 0
     except Exception as e:
         shutil.rmtree(nxt, ignore_errors=True)
         _log(root, d, f"FAILED: {type(e).__name__}: {e}")

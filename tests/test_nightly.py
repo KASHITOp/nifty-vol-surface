@@ -186,3 +186,70 @@ def test_git_tracks_no_raw_nse_file_or_secret_outside_the_fixtures() -> None:
         and not f.startswith("tests/fixtures/bhavcopy/")  # synthetic fixtures (G1)
     ]
     assert bad == []
+
+
+# ---------- G3: --publish to a temp bare remote ----------
+
+
+def _bare(tmp_path: Path) -> Path:
+    import subprocess
+
+    bare = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    return bare
+
+
+def _pages_commits(bare: Path) -> list[str]:
+    import subprocess
+
+    r = subprocess.run(
+        ["git", "-C", str(bare), "log", "--format=%H", "gh-pages"], capture_output=True, text=True
+    )
+    return r.stdout.split() if r.returncode == 0 else []
+
+
+def test_publish_pushes_once_failure_pushes_nothing_rerun_pushes_nothing(
+    proj: Path, tmp_path: Path
+) -> None:
+    import subprocess
+
+    bare = _bare(tmp_path)
+    r = str(bare)
+    assert nightly(proj, EVENING, fetch=Feed(), checks=bad_checks, publish=True, remote=r) == 1
+    assert _pages_commits(bare) == []  # failing check: nothing pushed
+    assert nightly(proj, EVENING, fetch=Feed(), checks=good_checks, publish=True, remote=r) == 0
+    first = _pages_commits(bare)
+    assert len(first) == 1
+    files = subprocess.run(
+        ["git", "-C", r, "ls-tree", "-r", "--name-only", "gh-pages"], capture_output=True, text=True
+    ).stdout.split()
+    assert "index.html" in files and ".nojekyll" in files
+    assert not any(f.startswith(("data/raw", "data/store")) or f.endswith(".zip") for f in files)
+    idx = subprocess.run(
+        ["git", "-C", r, "show", "gh-pages:index.html"], capture_output=True, text=True
+    ).stdout
+    assert 'data-root="/nifty-vol-surface/"' in idx
+    assert nightly(proj, EVENING, fetch=Feed(), checks=bad_checks, publish=True, remote=r) == 0
+    assert _pages_commits(bare) == first  # rerun: nothing new
+    assert not (proj / "site_pages").exists() and not (proj / "site_pub_repo").exists()
+
+
+def test_publish_fast_forwards_onto_an_existing_gh_pages(proj: Path, tmp_path: Path) -> None:
+    import subprocess
+
+    bare = _bare(tmp_path)
+    other = tmp_path / "other"
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (other / "x").write_text("x")
+    for c in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+        subprocess.run(["git", "-C", str(other), *c], check=True)
+    subprocess.run(
+        ["git", "-C", str(other), "push", "-q", str(bare), "HEAD:refs/heads/gh-pages"], check=True
+    )
+    # a remote whose gh-pages is fetched first is fast-forwardable; simulate a race instead
+    before = _pages_commits(bare)
+    assert (
+        nightly(proj, EVENING, fetch=Feed(), checks=good_checks, publish=True, remote=str(bare))
+        == 0
+    )
+    assert len(_pages_commits(bare)) == len(before) + 1  # fast-forward on top, history kept

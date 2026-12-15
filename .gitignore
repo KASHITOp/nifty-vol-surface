@@ -22,3 +22,5 @@ site_old/
 .env.*
 *.zip
 !tests/fixtures/bhavcopy/*.zip
+site_pages/
+site_pub_repo/

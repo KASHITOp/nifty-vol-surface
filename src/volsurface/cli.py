@@ -124,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     nt = sub.add_parser("nightly", help="add tonight's edition: fetch, build, check, swap site/")
     nt.add_argument("--base-url", help="serve under this prefix, e.g. /vol-surface/")
+    nt.add_argument("--publish", action="store_true", help="then push the site to gh-pages")
     ra = sub.add_parser("run-all", help="build + report every ingested trade date")
     ra.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = ap.parse_args(argv)
@@ -168,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "nightly":
         from volsurface.nightly import nightly
 
-        return nightly(root, base_url=args.base_url)
+        return nightly(root, base_url=args.base_url, publish=args.publish)
     if args.cmd == "run-all":
         run_all(root, args.workers)
         return 0

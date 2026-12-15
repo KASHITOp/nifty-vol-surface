@@ -10,6 +10,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
+PAGES_BASE_URL = "/nifty-vol-surface/"  # G2: where the site is served on GitHub Pages
 
 # D-03: official NSE UDiFF F&O bhavcopy archive (confirmed against a real file, 2026-12-09).
 BHAVCOPY_URL = (
