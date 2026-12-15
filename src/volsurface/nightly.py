@@ -1,10 +1,10 @@
-"""F0 nightly runner: add tonight's edition safely. Pushes only with --publish, and only gh-pages.
+"""F0/G4 nightly runner: add every pending edition safely; push only with --publish (gh-pages).
 
-One run, in order: not public before 18:00 IST -> fetch today's bhavcopy (one polite request) ->
-validate the zip -> ingest, build the date -> build the site into site_next/ -> run the checks ->
-swap site_next/ for site/ only if everything passed. Anything else leaves site/ untouched.
-G3: with publish=True the swapped edition is rebuilt under the Pages base-url and pushed to the
-gh-pages branch alone (fast-forward, never forced, never master)."""
+One run: for each pending weekday, oldest first (today only after 18:00 IST) fetch its bhavcopy
+(polite, one request per 3 s) -> validate the zip -> ingest -> build the date. A day with no file is
+logged and skipped. Then ONE site build into site_next/, ONE checks pass, ONE swap of site_next/
+for site/, and with publish=True ONE push of the Pages build to gh-pages alone (fast-forward,
+never forced, never master). Any failure leaves site/ and gh-pages untouched."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import time
 import urllib.error
 import zipfile
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from volsurface import config
@@ -28,14 +28,18 @@ from volsurface.web.checks import check_site
 Fetch = Callable[[date, Path], str]
 Checks = Callable[[Path, Path, datetime], list[str]]
 LOCK_STALE_S = 3 * 3600
+_last_request = [0.0]  # monotonic time of the last NSE request: at most one per REQUEST_INTERVAL_S
 
 
 def fetch_today(d: date, raw: Path) -> str:
     """'cached' | 'downloaded' | 'missing'; two honest attempts, then raise."""
     raw.mkdir(parents=True, exist_ok=True)
     manifest = load_manifest(raw)
+    if not (raw / file_name(d)).exists():  # a cached day makes no request
+        time.sleep(max(0.0, _last_request[0] + config.REQUEST_INTERVAL_S - time.monotonic()))
     for attempt in range(2):
         try:
+            _last_request[0] = time.monotonic()
             status = fetch_one(d, raw, manifest)
             save_manifest(raw, manifest)
             return status
@@ -113,7 +117,7 @@ def publish_pages(root: Path, now: datetime, remote: str | None = None) -> str:
         _rmtree(p)
     try:
         build_site(root, pub, now, config.PAGES_BASE_URL)
-        bad = check_site(pub, now.date())
+        bad = check_site(pub, _latest_built(root, now))
         if bad:
             raise RuntimeError(f"pages build failed its checks: {bad[0]}")
         repo.mkdir()
@@ -155,6 +159,47 @@ def _publish(root: Path, now: datetime, remote: str | None) -> int:
     return 0
 
 
+def _built(root: Path) -> list[date]:
+    """Trade dates that have a built surface (the store is the source of truth)."""
+    sd = root / config.STORE_DIR / "surface"
+    return sorted(date.fromisoformat(p.name) for p in sd.iterdir()) if sd.is_dir() else []
+
+
+def _latest_built(root: Path, now: datetime) -> date:
+    """Newest built edition public by `now`: what the site's front page must show."""
+    from volsurface.cli import build_cutoff
+
+    return max(d for d in _built(root) if build_cutoff(d) <= now)
+
+
+def _plan(root: Path, now: datetime) -> list[date]:
+    """Weekdays still to do, oldest first: from the newest built edition (looking back a short
+    window, so a file published late for an earlier skipped day is picked up) through today.
+    Today is left out until 18:00 IST. Capped at config.CATCHUP_MAX_DATES."""
+    from volsurface.cli import build_cutoff
+
+    d0, built = now.date(), _built(root)
+    start = max(built[0], built[-1] - timedelta(days=config.CATCHUP_LOOKBACK_DAYS)) if built else d0
+    raw = root / config.RAW_DIR
+    todo: list[date] = []
+    d = start
+    while d <= d0:
+        if d.weekday() < 5:
+            f = raw / file_name(d)
+            if now < build_cutoff(d):
+                _log(root, d0, f"{d}: not public yet (before {config.AVAILABLE_AT_TIME} IST)")
+                print(f"{d}: not public yet (before {config.AVAILABLE_AT_TIME} IST)")
+            elif not (f.is_file() and _up_to_date(root, d, sha256(f))):
+                todo.append(d)
+        d += timedelta(days=1)
+    if len(todo) > config.CATCHUP_MAX_DATES:
+        msg = f"capped at {config.CATCHUP_MAX_DATES} dates this run; {len(todo)} pending"
+        _log(root, d0, msg)
+        print(msg)
+        todo = todo[: config.CATCHUP_MAX_DATES]
+    return todo
+
+
 def nightly(
     root: Path,
     now: datetime | None = None,
@@ -164,65 +209,70 @@ def nightly(
     publish: bool = False,
     remote: str | None = None,
 ) -> int:
-    """0 = nothing to do or success, 1 = failure (site/ untouched, details in logs/nightly)."""
+    """Catch-up (G4). Every pending weekday, oldest first: fetch -> zip check -> ingest -> build.
+    A day with no file is logged and skipped (picked up by a later run if published late).
+    Then ONE site rebuild, ONE checks pass, ONE swap, ONE gh-pages push for all new dates.
+    0 = nothing to do or success, 1 = failure (site/ untouched, nothing pushed, logs/nightly)."""
     from volsurface.cli import build, build_cutoff  # lazy: cli imports the site code
     from volsurface.web.site import build_site
 
     now = now or datetime.now(config.IST)
-    d = now.date()
-    if now < build_cutoff(d):
-        print(f"{d}: not public yet (before {config.AVAILABLE_AT_TIME} IST)")
-        return 0
-    if d.weekday() >= 5:
-        print(f"{d}: no file (weekend)")
-        return 0
+    d0 = now.date()
     lock = root / "logs" / "nightly" / ".lock"
     lock.parent.mkdir(parents=True, exist_ok=True)
     if lock.exists() and time.time() - lock.stat().st_mtime < LOCK_STALE_S:
-        print(f"{d}: another nightly run is in progress")
+        print(f"{d0}: another nightly run is in progress")
         return 0
     lock.write_text(str(os.getpid()))
     nxt = root / "site_next"
+    d = d0
     try:
         raw = root / config.RAW_DIR
-        try:
-            status = fetch(d, raw)
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            _log(root, d, f"FAILED fetch: {e}")
-            print(f"{d}: fetch failed: {e}")
-            return 1
-        if status == "missing":
-            _log(root, d, "no file (holiday or late)")
-            print(f"{d}: no file (holiday or late)")
-            return 0
-        path = raw / file_name(d)
-        if not _valid_zip(path):  # never build a partial day: drop it so the next trigger refetches
-            path.unlink(missing_ok=True)
-            manifest = load_manifest(raw)
-            manifest.pop(path.name, None)
-            save_manifest(raw, manifest)
-            _log(root, d, "FAILED: the downloaded file is not a valid zip; removed")
-            print(f"{d}: downloaded file is not a valid zip; removed, will refetch")
-            return 1
-        if _up_to_date(root, d, sha256(path)):
-            print(f"{d}: up to date")
-            return _publish(root, now, remote) if publish else 0
         st = config.load_settings(root / "volsurface.toml")
-        ingest(raw, root / config.STORE_DIR)
-        rates = root / st.rates_path
-        if rates.exists():
-            write_manifest(rates)
-        build(root, d, build_cutoff(d), st)
+        new: list[date] = []
+        for d in _plan(root, now):
+            try:
+                status = fetch(d, raw)
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                _log(root, d, f"FAILED fetch: {e}")
+                print(f"{d}: fetch failed: {e}")
+                return 1
+            if status == "missing":
+                _log(root, d, "no file (holiday or late)")
+                print(f"{d}: no file (holiday or late)")
+                continue
+            path = raw / file_name(d)
+            if not _valid_zip(path):  # never build a partial day: drop it, the next run refetches
+                path.unlink(missing_ok=True)
+                manifest = load_manifest(raw)
+                manifest.pop(path.name, None)
+                save_manifest(raw, manifest)
+                _log(root, d, "FAILED: the downloaded file is not a valid zip; removed")
+                print(f"{d}: downloaded file is not a valid zip; removed, will refetch")
+                return 1
+            ingest(raw, root / config.STORE_DIR, only=path)
+            rates = root / st.rates_path
+            if rates.exists():
+                write_manifest(rates)
+            build(root, d, build_cutoff(d), st)
+            new.append(d)
+            _log(root, d, "built")
+            print(f"{d}: built")
+        d = d0
+        if not new:
+            print(f"{d0}: up to date")
+            return _publish(root, now, remote) if publish else 0
+        edition = datetime.combine(_latest_built(root, now), config.AVAILABLE_AT_TIME, config.IST)
         if nxt.exists():
             shutil.rmtree(nxt)
         build_site(root, nxt, now, base_url)
-        bad = checks(root, nxt, now)
+        bad = checks(root, nxt, edition)
         if bad:
             shutil.rmtree(nxt, ignore_errors=True)
             for b in bad:
-                _log(root, d, f"FAILED check: {b}")
+                _log(root, d0, f"FAILED check: {b}")
             print(
-                f"{d}: {len(bad)} check(s) failed; site/ left as it was. See logs/nightly/{d}.log"
+                f"{d0}: {len(bad)} check(s) failed; site/ left as it was. See logs/nightly/{d0}.log"
             )
             return 1
         live, old = root / "site", root / "site_old"
@@ -233,8 +283,8 @@ def nightly(
             os.replace(live, old)
         os.replace(nxt, live)
         shutil.rmtree(old, ignore_errors=True)
-        _log(root, d, "ok: site swapped")
-        print(f"{d}: edition added; site/ swapped")
+        _log(root, d0, f"ok: site swapped, new editions {[str(x) for x in new]}")
+        print(f"{d0}: editions added {[str(x) for x in new]}; site/ swapped")
         return _publish(root, now, remote) if publish else 0
     except Exception as e:
         shutil.rmtree(nxt, ignore_errors=True)

@@ -40,6 +40,8 @@ MISPRICE_VOL_PTS = 0.02
 MISPRICE_SIGMAS = 2.0
 
 REQUEST_INTERVAL_S = 3.0
+CATCHUP_MAX_DATES = 15  # G4: most dates one nightly run will fetch and build
+CATCHUP_LOOKBACK_DAYS = 14  # G4: how far back a missing day is retried (late publication)
 DATA_DIR = Path("data")
 RAW_DIR = DATA_DIR / "raw"
 STORE_DIR = DATA_DIR / "store"

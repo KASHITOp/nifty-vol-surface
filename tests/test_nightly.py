@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import shutil
+import zipfile
+from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
 
@@ -33,23 +36,38 @@ def tree_hash(p: Path) -> str:
     return h.hexdigest()
 
 
-class Feed:
-    """Stands in for NSE: publishes the 9 Dec fixture file, or nothing, or garbage."""
+def day_zip(d: date) -> bytes:
+    """The fixture file for 8/9 Dec; any other day is the 9 Dec file re-dated (TradDt/BizDt)."""
+    if d == TODAY or d == date(2026, 12, 8):
+        return fixture_zip(d.strftime("%Y%m%d")).read_bytes()
+    src = zipfile.ZipFile(fixture_zip(D2))
+    csv = src.read(src.namelist()[0]).decode().replace("2026-12-09,", f"{d},")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(file_name(d)[:-4], csv)
+    return buf.getvalue()
 
-    def __init__(self, mode: str = "file") -> None:
-        self.mode, self.calls = mode, 0
+
+class Feed:
+    """Stands in for NSE: publishes a day's file, or nothing, or garbage (per day or for all)."""
+
+    def __init__(
+        self, mode: str = "file", missing: Iterable[date] = (), garbage: Iterable[date] = ()
+    ) -> None:
+        self.mode, self.missing, self.garbage = mode, set(missing), set(garbage)
+        self.calls: list[date] = []
 
     def __call__(self, d: date, raw: Path) -> str:
-        self.calls += 1
+        self.calls.append(d)
         dst = raw / file_name(d)
         if dst.exists():
             return "cached"
-        if self.mode == "missing":
+        if self.mode == "missing" or d in self.missing:
             return "missing"
-        if self.mode == "garbage":
+        if self.mode == "garbage" or d in self.garbage:
             dst.write_bytes(b"not a zip")
         else:
-            shutil.copy(fixture_zip(D2), dst)
+            dst.write_bytes(day_zip(d))
         return "downloaded"
 
 
@@ -73,18 +91,12 @@ def proj(tmp_path: Path) -> Path:
         shutil.copy(REPO / f, tmp_path / f)
     assert main(["--root", str(tmp_path), "ingest"]) == 0
     assert main(["--root", str(tmp_path), "build", "--date", "2026-12-08"]) == 0
-    (tmp_path / "site").mkdir()
+    (tmp_path / "site" / "data").mkdir(parents=True)
+    (tmp_path / "site" / "data" / "2026-12-08.json").write_text("{}")  # 8 Dec is already live
     (tmp_path / "site" / "OLD.txt").write_text("previous site")
     (tmp_path / "site" / "_shots").mkdir()
     (tmp_path / "site" / "_shots" / "a.png").write_bytes(b"png")
     return tmp_path
-
-
-def test_before_18_ist_is_not_public_yet(proj: Path) -> None:
-    feed = Feed()
-    before = tree_hash(proj / "site")
-    assert nightly(proj, datetime(2026, 12, 9, 17, 59, tzinfo=IST), fetch=feed) == 0
-    assert feed.calls == 0 and tree_hash(proj / "site") == before
 
 
 def test_no_file_exits_zero_and_leaves_site_alone(proj: Path) -> None:
@@ -124,6 +136,94 @@ def test_a_partial_download_is_dropped_never_built(proj: Path) -> None:
     assert not (proj / "data" / "raw" / file_name(TODAY)).exists()
     assert tree_hash(proj / "site") == before
     assert nightly(proj, EVENING, fetch=Feed(), checks=good_checks) == 0  # next trigger recovers
+
+
+# ---------- G4: catch-up ----------
+
+MON = datetime(
+    2026, 12, 14, 19, 0, tzinfo=IST
+)  # 9, 10, 11 and 14 Dec are pending (12, 13: weekend)
+DAYS = [date(2026, 12, n) for n in (9, 10, 11, 14)]
+
+
+def editions(root: Path) -> list[str]:
+    return sorted(p.name for p in (root / "site" / "e").iterdir())
+
+
+def test_gap_of_three_trading_days_builds_all_in_order_and_publishes_once(
+    proj: Path, tmp_path: Path
+) -> None:
+    bare, feed = _bare(tmp_path), Feed()
+    assert nightly(proj, MON, fetch=feed, checks=good_checks, publish=True, remote=str(bare)) == 0
+    assert feed.calls == DAYS
+    assert editions(proj) == ["2026-12-08", *map(str, DAYS)]
+    assert len(_pages_commits(bare)) == 1  # one push for all the new dates, not one per date
+    assert "2026-12-14" in (proj / "site" / "index.html").read_text(encoding="utf-8")
+
+
+def test_a_holiday_in_the_middle_is_skipped_logged_and_picked_up_if_published_late(
+    proj: Path, tmp_path: Path
+) -> None:
+    bare, hol = _bare(tmp_path), date(2026, 12, 10)
+    r = str(bare)
+    assert (
+        nightly(proj, MON, fetch=Feed(missing=[hol]), checks=good_checks, publish=True, remote=r)
+        == 0
+    )
+    assert editions(proj) == ["2026-12-08", "2026-12-09", "2026-12-11", "2026-12-14"]
+    assert "no file (holiday or late)" in (proj / "logs" / "nightly" / f"{hol}.log").read_text()
+    assert len(_pages_commits(bare)) == 1
+    late = Feed()  # NSE publishes the missing day late: a later run picks it up, nothing else
+    assert nightly(proj, MON, fetch=late, checks=good_checks, publish=True, remote=r) == 0
+    assert editions(proj)[2] == "2026-12-10" and len(editions(proj)) == 5
+    assert len(_pages_commits(bare)) == 2
+
+
+def test_today_before_18_ist_is_skipped_and_earlier_dates_are_built(proj: Path) -> None:
+    feed = Feed()
+    assert (
+        nightly(proj, datetime(2026, 12, 14, 17, 59, tzinfo=IST), fetch=feed, checks=good_checks)
+        == 0
+    )
+    assert feed.calls == DAYS[:3] and editions(proj) == [
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+    ]
+    assert nightly(proj, MON, fetch=Feed(), checks=good_checks) == 0  # after 18:00 today follows
+    assert editions(proj)[-1] == "2026-12-14"
+
+
+def test_failure_on_the_second_of_three_pushes_nothing_and_the_rerun_resumes(
+    proj: Path, tmp_path: Path
+) -> None:
+    bare, r = _bare(tmp_path), str(_bare(tmp_path / "x"))
+    bare = Path(r)
+    before = tree_hash(proj / "site")
+    bad_day = date(2026, 12, 10)
+    assert (
+        nightly(
+            proj, MON, fetch=Feed(garbage=[bad_day]), checks=good_checks, publish=True, remote=r
+        )
+        == 1
+    )
+    assert _pages_commits(bare) == [] and tree_hash(proj / "site") == before
+    assert (proj / "data" / "store" / "surface" / "2026-12-09").is_dir()  # day 1 stays built
+    assert not (proj / "data" / "raw" / file_name(bad_day)).exists()  # the bad file is dropped
+    feed = Feed()
+    assert nightly(proj, MON, fetch=feed, checks=good_checks, publish=True, remote=r) == 0
+    assert editions(proj) == ["2026-12-08", *map(str, DAYS)] and len(_pages_commits(bare)) == 1
+    once = tree_hash(proj / "site")  # rerun: nothing built, nothing swapped, nothing pushed
+    assert nightly(proj, MON, fetch=Feed(), checks=bad_checks, publish=True, remote=r) == 0
+    assert tree_hash(proj / "site") == once and len(_pages_commits(bare)) == 1
+
+
+def test_a_run_is_capped_and_says_so(proj: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("volsurface.config.CATCHUP_MAX_DATES", 2)
+    assert nightly(proj, MON, fetch=Feed(), checks=good_checks) == 0
+    assert editions(proj) == ["2026-12-08", "2026-12-09", "2026-12-10"]
+    assert "capped" in (proj / "logs" / "nightly" / "2026-12-14.log").read_text()
 
 
 # ---------- publish safety ----------

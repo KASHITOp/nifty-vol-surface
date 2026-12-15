@@ -1,4 +1,4 @@
-"""G3 screenshot pass from the LIVE site: front, smile, blotter, archive, corrections at 1440 and 390.
+"""G3 screenshots of the LIVE site: front, smile, blotter, archive, corrections at 1440 and 390.
 
 Usage: uv run python scripts/shots_G3.py   (writes site/_shots/live-*.png)"""
 

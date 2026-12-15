@@ -113,15 +113,16 @@ def parse_zip(path: Path, source_url: str | None = None) -> pd.DataFrame:
     return out[list(SCHEMA)].astype(SCHEMA).reset_index(drop=True)
 
 
-def ingest(raw_dir: Path, store_dir: Path) -> list[Path]:
-    """Parse every cached zip into store_dir/nifty_fo/<trade_date>.parquet (idempotent)."""
+def ingest(raw_dir: Path, store_dir: Path, only: Path | None = None) -> list[Path]:
+    """Parse every cached zip (or just `only`) into store_dir/nifty_fo/<trade_date>.parquet
+    (idempotent)."""
     from volsurface.fetch import load_manifest
 
     manifest = load_manifest(raw_dir)
     out_dir = store_dir / "nifty_fo"
     out_dir.mkdir(parents=True, exist_ok=True)
     written = []
-    for path in sorted(raw_dir.glob("BhavCopy_NSE_FO_*.csv.zip")):
+    for path in [only] if only else sorted(raw_dir.glob("BhavCopy_NSE_FO_*.csv.zip")):
         url = manifest.get(path.name, {}).get("url")
         df = parse_zip(path, str(url) if url else None)
         if df.empty:
