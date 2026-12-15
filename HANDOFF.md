@@ -223,3 +223,4 @@ None (BLOCKERS.md). The official archive served every request on the first try.
 5. Repaired SVI / SSVI fit, plus the forward choice from open question 1.
 
 **G4 (2026-12-15).** Nightly is catch-up (D-69). First real run at ~16:05 IST built 2026-12-10, 11, 14 from NSE, skipped 15 (not public before 18:00 IST), swapped site/ and pushed gh-pages once; live front page shows 2026-12-14, Back Issues lists the new editions. 15 Dec comes with tonight's run. No task files changed; the task is still unregistered.
+**G5 (2026-12-15).** Task `DailySmileNightly` registered (run as karta, interactive). First scheduled run: 2026-12-15 21:15 IST, expected to build and publish 2026-12-15 as No. 92. Check logs\nightly\run-2026-12-15.log.
