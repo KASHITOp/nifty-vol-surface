@@ -8,7 +8,7 @@ in total over the 88 dates, so the event count will be at most 5. No residual at
 been looked at for any contract.
 
 ## Data
-- Pipeline at commit `80adc10` (shipped `volsurface.toml`: B2 vertex bound, A1-A4 on).
+- Pipeline at commit `992976d (rewritten 2026-12-15 to remove redistributed NSE files; old id 80adc10)` (shipped `volsurface.toml`: B2 vertex bound, A1-A4 on).
 - Per-date surface outputs `data/store/surface/<date>/quotes.parquet` written by
   `volsurface run-all`, for the 88 built trade dates 2026-08-03 .. 2026-12-09 (gaps
   2026-09-14, 2026-10-02, 2026-10-20, see D-37).

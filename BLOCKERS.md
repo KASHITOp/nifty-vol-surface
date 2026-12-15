@@ -41,14 +41,14 @@ external drive). Where the time goes (reports/perf_B.md, B0 profile): the SVI gr
 (~4-5 s for 8-9 fitted expiries), vectorised IV and pandas filtering (~1-2 s). A faster refine
 (fewer candidates) would change fits after B4 was measured, so it was not done.
 
-## B-04 (CLOSED 2026-12-15 by G1, but see B-05)
+## B-04 (CLOSED 2026-12-15 by G1)
 
 The tree no longer holds any NSE file: `tests/fixtures/bhavcopy/` now has synthetic files in the exact UDiFF layout, made by `tests/fixtures/make_synthetic_bhavcopy.py` (D-66). `scripts/make_fixture.py`, which trimmed real files, was deleted. The real files are still in git history: B-05.
 
-## B-05 (OPEN, STOPS G2/G3): real NSE bhavcopy files are in git history
+## B-05 (CLOSED 2026-12-15 by H0, D-68): real NSE bhavcopy files are in git history
 
 The full-history pre-flight (`git log --all`, 34 commits, one branch `master`, no remote) found:
-- **NSE bhavcopy committed:** commit `5cb9ae9` (2026-12-10, "Phase 1: official NSE UDiFF bhavcopy ingest ...") added two trimmed copies of real NSE files, which are still reachable in history:
+- **NSE bhavcopy committed:** commit `84b0d54 (rewritten 2026-12-15 to remove redistributed NSE files; old id 5cb9ae9)` (2026-12-10, "Phase 1: official NSE UDiFF bhavcopy ingest ...") added two trimmed copies of real NSE files, which are still reachable in history:
   - `tests/fixtures/bhavcopy/BhavCopy_NSE_FO_0_0_0_20261208_F_0000.csv.zip`
   - `tests/fixtures/bhavcopy/BhavCopy_NSE_FO_0_0_0_20261209_F_0000.csv.zip`
   The synthetic replacements are in the working tree (same paths), but pushing `master` would publish those old blobs.
@@ -56,5 +56,5 @@ The full-history pre-flight (`git log --all`, 34 commits, one branch `master`, n
 
 Nothing was pushed and history was not rewritten. G2 (public repo, Pages) and G3 (nightly `--publish`) were not run, as instructed.
 
-Options (your call): (a) rewrite history to drop the two paths from commit `5cb9ae9` (e.g. `git filter-repo --path tests/fixtures/bhavcopy --invert-paths`, then re-add the synthetic files) and then publish; (b) publish a fresh repository seeded from a single squashed commit of the current tree, keeping this repository private as the full record; (c) accept the trimmed files after checking NSE's redistribution terms. Say which and rerun G2/G3.
+Options (your call): (a) rewrite history to drop the two paths from commit `84b0d54 (rewritten 2026-12-15 to remove redistributed NSE files; old id 5cb9ae9)` (e.g. `git filter-repo --path tests/fixtures/bhavcopy --invert-paths`, then re-add the synthetic files) and then publish; (b) publish a fresh repository seeded from a single squashed commit of the current tree, keeping this repository private as the full record; (c) accept the trimmed files after checking NSE's redistribution terms. Say which and rerun G2/G3.
 

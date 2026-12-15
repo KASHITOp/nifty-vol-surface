@@ -45,6 +45,7 @@
   <section aria-labelledby="h-src">
     <h2 id="h-src">Sources</h2>
     <p>One source of market data only: the official NSE UDiFF F&amp;O bhavcopy, {{ c.n_files }} files, downloaded politely and never scraped. Every receipt names the file, its cryptographic fingerprint and its trade date. The one exception is the risk-free rate, which is not option data: it is typed in by hand from the Reserve Bank of India's auction press releases, the {{ c.tbill }} T-bill cut-off yield. Each build uses the latest rate published by {{ c.cutoff }} IST that evening, never a later one.</p>
+    <p>History note: the repository history was rewritten once to remove two raw NSE files that had been committed as test fixtures; the old-to-new commit map is published in docs/history-rewrite-commit-map.csv.</p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="RBI T-bill rates used">
       <table><thead><tr><th>Auction</th><th class="n">Cut-off yield</th><th>Receipt</th></tr></thead><tbody>
       {% for r in rates %}<tr><td>{{ r.auction }}</td><td class="n">{{ r.rate }}</td><td><a href="{{ r.url }}" rel="noopener">RBI press release</a></td></tr>{% endfor %}

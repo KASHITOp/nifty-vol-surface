@@ -1,5 +1,9 @@
 # Handoff — Nifty Volatility Surface Engine
 
+## Run 7 status (2026-12-15): H0 scrub, G2 go public, G3 nightly publish
+
+**H0 (committed): B-05 closed (D-68).** Two real NSE blobs stripped from all history with `git filter-repo --strip-blobs-with-ids`; 35 commits, order and dates unchanged; commit map in `docs/history-rewrite-commit-map.csv`; backup bundle `D:\vol-surface-backup-pre-scrub.bundle`. Old hashes below this line (G1 text) are as of the rewrite; the map translates them.
+
 ## Run 6 status (2026-12-15): G0..G3 (rates, fixtures, go public, nightly publish)
 
 **G0 (committed): point-in-time RBI rates, B-01 closed** (D-64, D-65). `data/rates/rates.csv` = nine hand-entered RBI 182-day T-bill
@@ -11,7 +15,7 @@ Corrections & Receipts page now carries the dated rate table with RBI links.
 
 **G1 (committed): synthetic fixtures, LICENSE (MIT), README stub; pre-flight found NSE files in history -> STOPPED (B-05).** Fixtures are
 synthetic (D-66, `uv run python tests/fixtures/make_synthetic_bhavcopy.py`). History scan (D-67): gitleaks 0 secrets over 34 commits, but
-commit `5cb9ae9` contains the two trimmed real NSE zips. **G2 (public repo, Pages) and G3 (`nightly --publish`) were NOT run; nothing pushed,
+commit `84b0d54 (rewritten 2026-12-15 to remove redistributed NSE files; old id 5cb9ae9)` contains the two trimmed real NSE zips. **G2 (public repo, Pages) and G3 (`nightly --publish`) were NOT run; nothing pushed,
 history not rewritten.** To continue: choose in BLOCKERS B-05 (rewrite history / publish a squashed fresh repo / accept after checking NSE terms),
 then run G2/G3. `gh` is logged in as KASHITOp. gitleaks is installed via winget.
 
@@ -25,7 +29,7 @@ Runtimes in post_B3/runtime.csv were measured while the machine was loaded (medi
 solo warm build takes 3.4 s. A dated addendum in backtest_C.md records the C events under B3.
 
 **C2 (committed)**: residual noise study, a data-quality measurement and not a trading claim.
-The pre-registration (`reports/C2_prereg.md`, 2d29b06) was committed before any outcome.
+The pre-registration (`reports/C2_prereg.md`, 8713f6c (rewritten 2026-12-15 to remove redistributed NSE files; old id 2d29b06)) was committed before any outcome.
 `src/volsurface/noise.py` reuses the C loader and guard; its leak test fails without the guard
 (`data/leak_guard_demo.log`). Results: H1 is supported in 3 of 5 |r| bins (about a quarter to
 a third of a residual is gone by the next close). H2 is supported in 2 of 5 bins by the rule,
@@ -75,7 +79,7 @@ Reproduce: `uv run volsurface run-all --workers 6` then `uv run python scripts/r
 
 ## Run 3 status (2026-12-13): B2, D and C done
 
-**Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (fc30549) before any
+**Phase C (committed)**: pre-registration `reports/C_prereg.md` committed (401cad0 (rewritten 2026-12-15 to remove redistributed NSE files; old id fc30549)) before any
 outcome was computed. Event study in `src/volsurface/events.py`, separate from the pipeline,
 reading the per-date surfaces only through an as-of loader. 3 leakage tests in
 `tests/test_events.py`; each fails with its guard removed (`data/leak_guard_demo.log`).

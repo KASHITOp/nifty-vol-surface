@@ -139,7 +139,9 @@ def main() -> None:
     )
     md = [
         "# Phase C: lookahead-free backtest of mispricing flags\n",
-        f"Pre-registered in `reports/C_prereg.md` (commit {prereg}), committed before any "
+        f"Pre-registered in `reports/C_prereg.md` (commit {prereg}"
+        "; rewritten 2026-12-15 to remove redistributed NSE files, "
+        "old ids in docs/history-rewrite-commit-map.csv), committed before any "
         "outcome was computed. Rules applied exactly as written; nothing was changed after "
         "seeing results.\n",
         verdict + "\n",

@@ -101,7 +101,9 @@ def main() -> None:
         "one day to the next. It is a data-quality measurement, not a trading claim: "
         "bhavcopy has no bid/ask, and option closes are not synchronous with each other or "
         "with the underlying. A reverting residual is not a profit after costs.\n",
-        f"Pre-registered in `reports/C2_prereg.md` (commit {prereg}) before any outcome was "
+        f"Pre-registered in `reports/C2_prereg.md` (commit {prereg}"
+        "; rewritten 2026-12-15 to remove redistributed NSE files, "
+        "old ids in docs/history-rewrite-commit-map.csv) before any outcome was "
         f"computed; rules applied as written. Surfaces: B3 code (commit 5f75594), {len(cal)} "
         f"dates {cal[0]} .. {cal[-1]}. Universe: {len(obs)} quote-days "
         f"({obs[events.KEY].drop_duplicates().shape[0]} contracts); with an h=1 outcome "

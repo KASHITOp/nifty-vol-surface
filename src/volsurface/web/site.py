@@ -902,7 +902,7 @@ def study_ctx(root: Path, b: Book, days: list[Day]) -> dict[str, Any]:
             "int",
             sc,
             "mispricing flags raised on the fit the "
-            "backtest ran on (commit 80adc10, B2 vertex bound)",
+            "backtest ran on (commit 992976d, old id 80adc10; B2 bound)",
             "flags",
         ),
         "c_need": b.n(int(need[1]), "int", sc, "pre-registered minimum number of events"),

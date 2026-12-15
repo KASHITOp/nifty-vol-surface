@@ -1,6 +1,6 @@
 # Phase C: lookahead-free backtest of mispricing flags
 
-Pre-registered in `reports/C_prereg.md` (commit fc30549 2026-12-12T23:51:10+05:30), committed before any outcome was computed. Rules applied exactly as written; nothing was changed after seeing results.
+Pre-registered in `reports/C_prereg.md` (commit 401cad0 (rewritten 2026-12-15 to remove redistributed NSE files; old id fc30549) 2026-12-12T23:51:10+05:30), committed before any outcome was computed. Rules applied exactly as written; nothing was changed after seeing results.
 
 **Verdict: not shown.** Over 88 trade dates (2026-08-03 .. 2026-12-09) the shipped surface raised 5 mispricing flags, 5 distinct events after the 5-day dedupe. That is far too few to test anything: the pre-registered rule needs at least 10 events with an outcome at h=1 and h=3, so the result is 'not shown' whatever the point estimates say. The numbers below describe these few contracts and nothing more; they are not evidence for or against reversion of mispricing flags. 4 of the 5 events fall in the week 2026-11-30 .. 2026-12-07, and 4 of 5 have no h=3 outcome (the contract left the fitted universe or t+3 is past the last date). The near-miss comparison, which asks whether the flag threshold adds anything beyond plain regression to the mean, cannot be settled at this sample size. A real test needs far more history or a lower flag threshold, and a lower threshold would be a new, separately pre-registered analysis.
 
@@ -206,7 +206,7 @@ Per-date surfaces `data/store/surface/<date>/quotes.parquet`, each built from th
 
 ## Addendum (2026-12-13, after B3). Original results and verdict above are unchanged
 
-**Fitter setting C ran on:** commit `80adc10` with the B2 vertex bound (D-34: SVI vertex m inside the quoted k-range, `m_margin_spans = 0`). B3 reverts that bound to ±1 span (D-40) because it acted as a Lee repair on the raw fit.
+**Fitter setting C ran on:** commit `992976d (rewritten 2026-12-15 to remove redistributed NSE files; old id 80adc10)` with the B2 vertex bound (D-34: SVI vertex m inside the quoted k-range, `m_margin_spans = 0`). B3 reverts that bound to ±1 span (D-40) because it acted as a Lee repair on the raw fit.
 
 **Do the events change under B3?** Yes, partly. With the B3 surfaces (`data/store/surface/` rebuilt), the flag rule gives 6 raw flags and 5 deduped events (C: 5 and 5).
 - Three events are the same contract and date: 2026-10-27 20400PE (2026-11-09 expiry), 2026-11-30 30000CE (2026-12-29), 2026-12-01 28700CE (2026-12-15). r_t moves by at most 0.13 vol pts.

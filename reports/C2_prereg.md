@@ -9,7 +9,7 @@ Written and committed **before any outcome (r_{t+h}) is computed**. Nothing belo
 after results are seen; anything else is a new analysis, labelled exploratory.
 
 ## Data
-- Code at commit `5f75594` (B3: SVI vertex within ±1 span, D-40), shipped `volsurface.toml`.
+- Code at commit `346456e (rewritten 2026-12-15 to remove redistributed NSE files; old id 5f75594)` (B3: SVI vertex within ±1 span, D-40), shipped `volsurface.toml`.
 - Per-date surfaces `data/store/surface/<date>/quotes.parquet` for the 88 cached trade dates
   2026-08-03 .. 2026-12-09, read only through `events.load_surface_asof` (as-of guard:
   available_at ≤ as_of; bhavcopy public at 18:00 IST on trade date). Calendar = the sorted
