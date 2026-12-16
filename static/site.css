@@ -155,6 +155,30 @@ tbody tr:hover{background:var(--paper-2)}
 .prose h2{font-size:1.6rem}
 .prose table{margin:8px 0 16px}
 
+/* E5: What Is This? and The Masthead */
+code{font:500 .92em/1 var(--mono)}
+.about section{margin-bottom:8px}
+.about-fig{margin:18px 0 24px;padding:14px 16px;background:var(--paper-2);border-top:4px solid var(--ink)}
+.about-fig figcaption{font:italic 400 .95rem/1.4 var(--serif);color:var(--ink-muted);margin-top:8px}
+.about-fig .mini{max-width:420px;margin:0 auto}
+.diagram svg{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;color:var(--ink)}
+.dg-box path{fill:var(--paper);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.dg-box .dg-final{fill:var(--paper-2);stroke-width:2.6}
+.dg-text text{font:700 17px/1 var(--display);fill:var(--ink);text-anchor:middle}
+.dg-text .dg-sub{font:italic 400 13px/1 var(--serif);fill:var(--ink-muted)}
+.dg-arrows path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.glossary{margin:0}
+.glossary>div{display:grid;grid-template-columns:11em 1fr;gap:4px 16px;padding:8px 0;border-top:1px solid var(--rule)}
+.glossary dt{font:700 1.05rem/1.3 var(--display)}
+.glossary dd{margin:0}
+.staffbox{background:var(--paper-2);border-top:4px solid var(--ink);padding:16px 20px 12px;margin-bottom:20px}
+.staffbox h2{border:0;padding:0;font-size:1.25rem}
+.staff-name{font:900 clamp(2rem,5vw,3rem)/1.05 var(--display);margin:4px 0 8px}
+.staffbox .links{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px}
+.staffbox .links a{display:inline-block;padding:10px 0;min-height:44px;font-weight:600}
+.staff{list-style:none;margin:0;padding:0;font:400 .85rem/1.4 var(--serif);color:var(--ink-muted);columns:2 18em;column-gap:28px}
+.staff li{padding:5px 0;border-top:1px solid var(--rule);break-inside:avoid}
+
 footer{border-top:4px solid var(--rule);margin-top:40px;padding:14px 0 40px;font-size:.88rem;color:var(--ink-muted)}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .folio{font-family:var(--mono)}
@@ -167,6 +191,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 }
 @media (max-width:640px){
   :root{--edge:16px;--gutter:16px}
+  .glossary>div{grid-template-columns:1fr;gap:0}
   body{font-size:1rem}
   .rail{grid-template-columns:1fr;border-top:0}
   .prevnext{margin-bottom:8px}
