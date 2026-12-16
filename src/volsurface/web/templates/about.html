@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set page = 'about' %}
+{% block title %}What Is This?{% endblock %}
+{% block main %}
+<div class="wrap prose about">
+  <header class="page-head">
+    <p class="kicker">Start here</p>
+    <h1>What Is This?</h1>
+    <p class="deck">A newspaper that reads the stock market's nerves. No finance degree needed, and no snacks required either.</p>
+  </header>
+  <section aria-labelledby="h-one">
+    <h2 id="h-one">The One-Line Version</h2>
+    <p>Every evening this paper reads the official closing prices of NIFTY options from the National Stock Exchange (the NSE) and draws a picture of how nervous the market is, for every expiry date still ahead.</p>
+  </section>
+  <section aria-labelledby="h-ins">
+    <h2 id="h-ins">Options, Explained With Insurance</h2>
+    <p>The NIFTY is a score for India's biggest companies, all rolled into one number. An <em>option</em> is a bit like insurance on that score. You pay a small price today, and in return you get a deal on a certain future day, no matter how wildly the NIFTY has moved by then.</p>
+    <p>Like any insurance, the price depends on how worried people are. If everyone expects a quiet month, cover is cheap. If everyone is fretting about a big swing, cover costs more. That worry, turned into a number, is called <em>implied volatility</em>. Think of it as the price of nervousness.</p>
+  </section>
+  <section aria-labelledby="h-smile">
+    <h2 id="h-smile">Why It's Called a Smile</h2>
+    <p>Options come in many <em>strikes</em>, which are just different agreed prices. Work out the nervousness for each strike, plot them in a row, and the curve usually bends up at both ends, like a smile. It is normally a lopsided one. Insurance against a crash (the <em>puts</em>) costs more than insurance against a surge, so one side of the smile sits higher.</p>
+    {% if tonight %}
+    <figure class="about-fig">
+      {{ tonight.svg }}
+      <figcaption>The latest smile, for the expiry on {{ tonight.expiry }}, drawn from {{ tonight.n }} quotes. Nervousness at the money: {{ tonight.atm }} vol pts. Dots are market closing prices; the line is our curve through them. {{ tonight.rcpt }}</figcaption>
+    </figure>
+    {% endif %}
+  </section>
+  <section aria-labelledby="h-surf">
+    <h2 id="h-surf">From Smile to Surface</h2>
+    <p>Each expiry date, the day an option's deal comes due, has its own smile. Stack the smiles in order of date and you get a <em>surface</em>: a map of nervousness across price levels and across time. High ground means worry. Flat ground means calm. You can turn the real one around in <a href="{{ root }}{{ here }}smile.html">The Smile Section</a>.</p>
+    <figure class="about-fig diagram">
+      <svg viewBox="0 0 360 560" role="img" aria-label="Flow diagram: closing prices become nervousness per strike, then a smile per expiry, then a surface, then checks, then tonight's paper." xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+        <g class="dg-box">
+          <path d="M22 10 C120 6 240 12 338 9 C341 30 340 52 338 72 C240 76 120 70 21 74 C18 52 20 30 22 10 Z"/>
+          <path d="M23 106 C120 102 240 108 337 105 C340 126 339 148 337 168 C240 172 120 166 22 170 C19 148 21 126 23 106 Z"/>
+          <path d="M22 202 C120 198 240 204 338 201 C341 222 340 244 338 264 C240 268 120 262 21 266 C18 244 20 222 22 202 Z"/>
+          <path d="M23 298 C120 294 240 300 337 297 C340 318 339 340 337 360 C240 364 120 358 22 362 C19 340 21 318 23 298 Z"/>
+          <path d="M22 394 C120 390 240 396 338 393 C341 414 340 436 338 456 C240 460 120 454 21 458 C18 436 20 414 22 394 Z"/>
+          <path d="M23 490 C120 486 240 492 337 489 C340 510 339 532 337 552 C240 556 120 550 22 554 C19 532 21 510 23 490 Z" class="dg-final"/>
+        </g>
+        <g class="dg-text">
+          <text x="180" y="36">Closing prices</text><text x="180" y="58" class="dg-sub">official NSE file, every option</text>
+          <text x="180" y="132">Nervousness per strike</text><text x="180" y="154" class="dg-sub">price turned into implied volatility</text>
+          <text x="180" y="228">A smile per expiry</text><text x="180" y="250" class="dg-sub">one curve for each due date</text>
+          <text x="180" y="324">The surface</text><text x="180" y="346" class="dg-sub">smiles stacked in date order</text>
+          <text x="180" y="420">The checks</text><text x="180" y="442" class="dg-sub">impossible shapes get flagged</text>
+          <text x="180" y="516">Tonight's paper</text><text x="180" y="538" class="dg-sub">every number with a receipt</text>
+        </g>
+        <g class="dg-arrows">
+          <path d="M180 76 C183 84 177 92 180 102" marker-end="url(#ah)"/>
+          <path d="M180 172 C177 180 183 188 180 198" marker-end="url(#ah)"/>
+          <path d="M180 268 C183 276 177 284 180 294" marker-end="url(#ah)"/>
+          <path d="M180 364 C177 372 183 380 180 390" marker-end="url(#ah)"/>
+          <path d="M180 460 C183 468 177 476 180 486" marker-end="url(#ah)"/>
+        </g>
+      </svg>
+      <figcaption>How a closing price becomes tonight's paper.</figcaption>
+    </figure>
+  </section>
+  <section aria-labelledby="h-blot">
+    <h2 id="h-blot">The Police Blotter, Explained</h2>
+    <p>Some shapes are impossible in a fair market. If a surface bent that way, you could in theory make money for free, with no risk. A free lunch like that has a name: <em>arbitrage</em>. Real markets rarely allow one for long, so when our curve shows such a shape, something is off. Maybe a stale price. Maybe our own fit.</p>
+    <p>We check for these shapes every night and print what we find in the <a href="{{ root }}blotter.html">Police Blotter</a>. We never quietly fix the picture. If it looks odd, you get to see it looking odd.</p>
+  </section>
+  <section aria-labelledby="h-rcpt">
+    <h2 id="h-rcpt">Every Number Has a Receipt</h2>
+    <p>Any number in this paper with a dotted underline is clickable. Click it (or tap it, or tab to it and press Enter) and a little card opens. It names the official file the number came from, that file's fingerprint (a <code class="furniture">sha256</code>, a long code that changes if even one character of the file changes) and the date.</p>
+    <p>Try it now. In the latest edition, one month of nervousness at the money is priced at {{ atm }}. Click that number and read its receipt.</p>
+  </section>
+  <section aria-labelledby="h-wont">
+    <h2 id="h-wont">What This Paper Won't Do</h2>
+    <p>No tips. No predictions. No buy or sell calls. We even tested whether our "off the curve" flags could predict anything, and the honest answer was "not shown": we did not have enough flags to say. We printed that anyway. The full story is in <a href="{{ root }}corrections.html#h-c">Corrections &amp; Receipts</a>.</p>
+    <p>Not investment advice.</p>
+  </section>
+  <section aria-labelledby="h-gloss">
+    <h2 id="h-gloss">Tiny Glossary</h2>
+    <dl class="glossary">
+      <div><dt>Option</dt><dd>A contract that gives you the right, not the duty, to buy or sell something at an agreed price on a future date.</dd></div>
+      <div><dt>Strike</dt><dd>The agreed price written into an option.</dd></div>
+      <div><dt>Expiry</dt><dd>The day an option's deal comes due.</dd></div>
+      <div><dt>Put</dt><dd>An option that pays off if the price falls. The crash insurance.</dd></div>
+      <div><dt>Call</dt><dd>An option that pays off if the price rises.</dd></div>
+      <div><dt>Implied volatility</dt><dd>How big a move the market seems to fear, worked out backwards from an option's price. The price of nervousness.</dd></div>
+      <div><dt>Smile</dt><dd>Implied volatility plotted across strikes for one expiry. It bends like a (lopsided) smile.</dd></div>
+      <div><dt>Surface</dt><dd>All the smiles, stacked by expiry date.</dd></div>
+      <div><dt>Arbitrage</dt><dd>A free lunch: a way to make money with no risk. In a fair market it should not exist.</dd></div>
+      <div><dt>Receipt</dt><dd>The proof behind a number: the file it came from, the file's fingerprint and the date.</dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

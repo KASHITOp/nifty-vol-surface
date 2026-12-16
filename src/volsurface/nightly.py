@@ -200,6 +200,66 @@ def _plan(root: Path, now: datetime) -> list[date]:
     return todo
 
 
+def _swap_site(root: Path, now: datetime, base_url: str | None, checks: Checks, why: str) -> bool:
+    """Build site_next/, run the checks, swap it for site/. False (site/ untouched) on any failed
+    check. Shared by the nightly runner and `site --publish`."""
+    from volsurface.web.site import build_site
+
+    d0, nxt = now.date(), root / "site_next"
+    edition = datetime.combine(_latest_built(root, now), config.AVAILABLE_AT_TIME, config.IST)
+    if nxt.exists():
+        shutil.rmtree(nxt)
+    build_site(root, nxt, now, base_url)
+    bad = checks(root, nxt, edition)
+    if bad:
+        shutil.rmtree(nxt, ignore_errors=True)
+        for b in bad:
+            _log(root, d0, f"FAILED check: {b}")
+        print(f"{d0}: {len(bad)} check(s) failed; site/ left as it was. See logs/nightly/{d0}.log")
+        return False
+    live, old = root / "site", root / "site_old"
+    if (live / "_shots").is_dir():  # screenshots are not part of the build
+        shutil.move(str(live / "_shots"), str(nxt / "_shots"))
+    shutil.rmtree(old, ignore_errors=True)
+    if live.exists():
+        os.replace(live, old)
+    os.replace(nxt, live)
+    shutil.rmtree(old, ignore_errors=True)
+    _log(root, d0, f"ok: site swapped, {why}")
+    print(f"{d0}: {why}; site/ swapped")
+    return True
+
+
+def republish(
+    root: Path,
+    now: datetime | None = None,
+    base_url: str | None = None,
+    checks: Checks = run_checks,
+    remote: str | None = None,
+) -> int:
+    """`site --publish`: rebuild from the built editions (no fetch) through the nightly's safe
+    path: site_next/, checks, swap, then one fast-forward push of the Pages build to gh-pages.
+    Any failure leaves site/ and gh-pages as they were. 0 = ok, 1 = failure."""
+    now = now or datetime.now(config.IST)
+    lock = root / "logs" / "nightly" / ".lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    if lock.exists() and time.time() - lock.stat().st_mtime < LOCK_STALE_S:
+        print(f"{now.date()}: another nightly run is in progress")
+        return 1
+    lock.write_text(str(os.getpid()))
+    try:
+        if not _swap_site(root, now, base_url, checks, "site rebuilt"):
+            return 1
+        return _publish(root, now, remote)
+    except Exception as e:
+        shutil.rmtree(root / "site_next", ignore_errors=True)
+        _log(root, now.date(), f"FAILED: {type(e).__name__}: {e}")
+        print(f"{now.date()}: failed: {type(e).__name__}: {e}")
+        return 1
+    finally:
+        lock.unlink(missing_ok=True)
+
+
 def nightly(
     root: Path,
     now: datetime | None = None,
@@ -214,7 +274,6 @@ def nightly(
     Then ONE site rebuild, ONE checks pass, ONE swap, ONE gh-pages push for all new dates.
     0 = nothing to do or success, 1 = failure (site/ untouched, nothing pushed, logs/nightly)."""
     from volsurface.cli import build, build_cutoff  # lazy: cli imports the site code
-    from volsurface.web.site import build_site
 
     now = now or datetime.now(config.IST)
     d0 = now.date()
@@ -262,29 +321,8 @@ def nightly(
         if not new:
             print(f"{d0}: up to date")
             return _publish(root, now, remote) if publish else 0
-        edition = datetime.combine(_latest_built(root, now), config.AVAILABLE_AT_TIME, config.IST)
-        if nxt.exists():
-            shutil.rmtree(nxt)
-        build_site(root, nxt, now, base_url)
-        bad = checks(root, nxt, edition)
-        if bad:
-            shutil.rmtree(nxt, ignore_errors=True)
-            for b in bad:
-                _log(root, d0, f"FAILED check: {b}")
-            print(
-                f"{d0}: {len(bad)} check(s) failed; site/ left as it was. See logs/nightly/{d0}.log"
-            )
+        if not _swap_site(root, now, base_url, checks, f"new editions {[str(x) for x in new]}"):
             return 1
-        live, old = root / "site", root / "site_old"
-        if (live / "_shots").is_dir():  # screenshots are not part of the build
-            shutil.move(str(live / "_shots"), str(nxt / "_shots"))
-        shutil.rmtree(old, ignore_errors=True)
-        if live.exists():
-            os.replace(live, old)
-        os.replace(nxt, live)
-        shutil.rmtree(old, ignore_errors=True)
-        _log(root, d0, f"ok: site swapped, new editions {[str(x) for x in new]}")
-        print(f"{d0}: editions added {[str(x) for x in new]}; site/ swapped")
         return _publish(root, now, remote) if publish else 0
     except Exception as e:
         shutil.rmtree(nxt, ignore_errors=True)

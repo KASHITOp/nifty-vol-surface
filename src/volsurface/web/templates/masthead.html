@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set page = 'masthead' %}
+{% block title %}The Masthead{% endblock %}
+{% block main %}
+<div class="wrap prose about">
+  <header class="page-head">
+    <p class="kicker">The staff box</p>
+    <h1>The Masthead</h1>
+    <p class="deck">Who prints this paper, and why.</p>
+  </header>
+  <section class="staffbox" aria-labelledby="h-ed">
+    <h2 id="h-ed">Editor, Publisher &amp; Night-Shift Printer</h2>
+    <p class="staff-name">Kartavyaa</p>
+    <p>A twenty-year-old student from Surat, India, building towards a career in finance.</p>
+    <p>I built The Daily Smile to learn how options are really priced, and to show that honest analysis can be readable and even fun. Every number here has a receipt because I wanted to be able to check my own work, and so can you.</p>
+    <ul class="links">
+      <li><a href="https://www.linkedin.com/in/kartavyaapatel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/KASHITOp" rel="noopener">GitHub</a></li>
+      <li><a href="https://github.com/KASHITOp/nifty-vol-surface" rel="noopener">Source code</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="h-staff">
+    <h2 id="h-staff">The Rest of the Staff</h2>
+    <ul class="staff furniture">
+      <li><b>Arbitrage Correspondent:</b> the Durrleman condition</li>
+      <li><b>Weather Desk:</b> does not forecast</li>
+      <li><b>Printing Press:</b> a laptop in Bangalore, 18:45 IST nightly</li>
+      <li><b>Fact-checker:</b> sha256</li>
+      <li><b>Complaints Department:</b> the Corrections &amp; Receipts page, which is honest to a fault</li>
+    </ul>
+  </section>
+  <section aria-labelledby="h-cred">
+    <h2 id="h-cred">Credits</h2>
+    <p class="furniture">Created by Kartavyaa. Built with Python and Claude Code. Data: NSE F&amp;O bhavcopy (not affiliated with NSE). Rates: RBI T-bill auction results. Fonts: Fraunces, Source Serif 4, Geist Mono (SIL OFL).</p>
+    <p>Not investment advice.</p>
+  </section>
+</div>
+{% endblock %}

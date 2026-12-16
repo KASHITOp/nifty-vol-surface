@@ -692,6 +692,21 @@ def front_ctx(
     }
 
 
+def about_ctx(day: Day, b: Book) -> dict[str, Any]:
+    """E5 'What Is This?': the latest smile and one live front-page number, both with receipts."""
+    return {
+        "tonight": tonight_smile(day, b),
+        "atm": b.n(
+            day.m.atm30,
+            "vp",
+            day.src,
+            "30-day ATM implied vol, the same number as the front page's first figure "
+            "(term_structure.csv)",
+            "vol pts",
+        ),
+    }
+
+
 def smile_ctx(day: Day, b: Book, root: Path, st: config.Settings) -> dict[str, Any]:
     src, q = day.src, pd.read_parquet(day.path / "quotes.parquet")
     q = q[q["use_in_fit"] & q["iv"].notna()]
@@ -1289,6 +1304,8 @@ def build_site(root: Path, out: Path, as_of: datetime, base_url: str | None = No
             lambda b: {**blotter_ctx(root, days, b), "s": study_ctx(root, b, days)},
         ),
         ("archive.html", "archive", 4, lambda b: archive_ctx(days, b, heads)),
+        ("about.html", "about", 6, lambda b: about_ctx(latest, b)),
+        ("masthead.html", "masthead", 7, lambda b: {}),
         (
             "corrections.html",
             "corrections",

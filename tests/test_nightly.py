@@ -353,3 +353,23 @@ def test_publish_fast_forwards_onto_an_existing_gh_pages(proj: Path, tmp_path: P
         == 0
     )
     assert len(_pages_commits(bare)) == len(before) + 1  # fast-forward on top, history kept
+
+
+# ---------- E5: `site --publish` (republish) ----------
+
+
+def test_site_publish_goes_through_the_safe_path(proj: Path, tmp_path: Path) -> None:
+    from volsurface.nightly import republish
+
+    assert nightly(proj, EVENING, fetch=Feed(), checks=good_checks) == 0  # builds 9 Dec, no push
+    bare, r = _bare(tmp_path), str(_bare(tmp_path / "b"))
+    before = tree_hash(proj / "site")
+    assert republish(proj, EVENING, checks=bad_checks, remote=r) == 1  # failing check
+    assert tree_hash(proj / "site") == before and _pages_commits(Path(r)) == []
+    assert not (proj / "site_next").exists()
+    assert republish(proj, EVENING, checks=good_checks, remote=r) == 0
+    first = _pages_commits(Path(r))
+    assert len(first) == 1 and bare.exists()
+    assert republish(proj, EVENING, checks=good_checks, remote=r) == 0  # same site: no new commit
+    assert _pages_commits(Path(r)) == first
+    assert (proj / "site" / "e" / str(TODAY) / "index.html").is_file()

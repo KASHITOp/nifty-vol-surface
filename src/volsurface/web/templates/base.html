@@ -29,10 +29,12 @@
 <nav class="sections" aria-label="Sections">
   <ul>
     <li><a href="{{ root }}{{ here }}index.html"{% if page == 'front' %} aria-current="page"{% endif %}>Front Page</a></li>
+    <li><a href="{{ root }}about.html"{% if page == 'about' %} aria-current="page"{% endif %}>What Is This?</a></li>
     <li><a href="{{ root }}{{ here }}smile.html"{% if page == 'smile' %} aria-current="page"{% endif %}>The Smile Section</a></li>
     <li><a href="{{ root }}blotter.html"{% if page == 'blotter' %} aria-current="page"{% endif %}>Police Blotter</a></li>
     <li><a href="{{ root }}archive.html"{% if page == 'archive' %} aria-current="page"{% endif %}>Back Issues</a></li>
     <li><a href="{{ root }}corrections.html"{% if page == 'corrections' %} aria-current="page"{% endif %}>Corrections &amp; Receipts</a></li>
+    <li><a href="{{ root }}masthead.html"{% if page == 'masthead' %} aria-current="page"{% endif %}>The Masthead</a></li>
   </ul>
 </nav>
 <main id="main">
@@ -40,7 +42,7 @@
 </main>
 <footer>
   <div class="wrap">
-    <p>Not investment advice. This paper describes published closing prices; it predicts nothing and recommends nothing.<br>Set in Fraunces, Source Serif 4 and Geist Mono, under the SIL Open Font License.</p>
+    <p>Not investment advice. This paper describes published closing prices; it predicts nothing and recommends nothing. Created by <a href="{{ root }}masthead.html">Kartavyaa</a>.<br>Set in Fraunces, Source Serif 4 and Geist Mono, under the SIL Open Font License.</p>
     <p class="folio furniture">Page {{ folio }}</p>
   </div>
 </footer>

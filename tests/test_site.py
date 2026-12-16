@@ -94,6 +94,8 @@ def test_site_has_every_page(site: Path) -> None:
         "blotter.html",
         "archive.html",
         "corrections.html",
+        "about.html",
+        "masthead.html",
         f"e/{DAY1}/index.html",
         f"e/{DAY1}/smile.html",
         f"e/{DAY2}/index.html",
@@ -102,6 +104,30 @@ def test_site_has_every_page(site: Path) -> None:
     for d in (DAY1, DAY2):
         data = json.loads((site / "data" / f"{d}.json").read_text(encoding="utf-8"))
         assert data and all({"value", "unit", "src", "how"} <= set(v) for v in data.values())
+
+
+def test_e5_pages_footer_credit_and_content(site: Path) -> None:
+    for p in pages(site):
+        html = p.read_text(encoding="utf-8")
+        assert "Created by" in html and "masthead.html" in html, p.name
+        assert (
+            html.count("<nav") == 1 and ">What Is This?</a>" in html and ">The Masthead</a>" in html
+        )
+    about = (site / "about.html").read_text(encoding="utf-8")
+    rc = receipts(parse(about))
+    assert rc and about.count('class="num"') >= 2  # live numbers, each with a receipt
+    assert 'class="mini"' in about  # tonight's smile
+    for h in ("The One-Line Version", "Tiny Glossary", "What This Paper Won't Do"):
+        assert h in about
+    assert "Not investment advice" in about and "No buy or sell calls" in about
+    mast = (site / "masthead.html").read_text(encoding="utf-8")
+    for u in (
+        "https://www.linkedin.com/in/kartavyaapatel",
+        "https://github.com/KASHITOp",
+        "https://github.com/KASHITOp/nifty-vol-surface",
+    ):
+        assert f'href="{u}"' in mast
+    assert "@" not in mast and "mailto" not in mast  # no email address
 
 
 def test_every_number_has_a_receipt(site: Path) -> None:
@@ -366,11 +392,13 @@ def test_no_clipped_element_and_nav_reachable(site: Path, width: int) -> None:
                 "blotter.html",
                 "archive.html",
                 "corrections.html",
+                "about.html",
+                "masthead.html",
             ):
                 pg.goto(f"http://127.0.0.1:{httpd.server_address[1]}/{path}", wait_until="load")
                 r = pg.evaluate(OVERFLOW_JS)
                 assert r["bad"] == [], (path, width, r["bad"][:5])
-                assert len(r["nav"]) == 5 and all(n["ok"] for n in r["nav"]), (path, r["nav"])
+                assert len(r["nav"]) == 7 and all(n["ok"] for n in r["nav"]), (path, r["nav"])
             br.close()
     finally:
         httpd.shutdown()

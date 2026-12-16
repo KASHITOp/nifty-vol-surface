@@ -122,6 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     sp.add_argument(
         "--base-url", help="serve under this prefix, e.g. /vol-surface/ (default: relative)"
     )
+    sp.add_argument(
+        "--publish",
+        action="store_true",
+        help="rebuild site/ through the nightly's safe path, then push it to gh-pages (no fetch)",
+    )
     nt = sub.add_parser("nightly", help="add tonight's edition: fetch, build, check, swap site/")
     nt.add_argument("--base-url", help="serve under this prefix, e.g. /vol-surface/")
     nt.add_argument("--publish", action="store_true", help="then push the site to gh-pages")
@@ -161,6 +166,10 @@ def main(argv: list[str] | None = None) -> int:
         from volsurface.web.site import build_site  # lazy: the site imports this module
 
         t = datetime.fromisoformat(args.as_of) if args.as_of else datetime.now(config.IST)
+        if args.publish:
+            from volsurface.nightly import republish
+
+            return republish(root, t if t.tzinfo else t.replace(tzinfo=config.IST), args.base_url)
         pages = build_site(
             root, root / args.out, t if t.tzinfo else t.replace(tzinfo=config.IST), args.base_url
         )
